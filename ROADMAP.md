@@ -8,7 +8,7 @@
 |---|---|
 | Last updated | 2026-11-30 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **137 / 170 tasks (81%)** |
+| Overall progress | **138 / 171 tasks (81%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -23,7 +23,7 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 0 | Foundations | — | 14 | 11 | 79% |
 | 1 | Contracts MVP | MVP | 21 | 21 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
-| 3 | Kit (SDK, MCP, CLI) | MVP | 21 | 18 | 86% |
+| 3 | Kit (SDK, MCP, CLI) | MVP | 22 | 19 | 86% |
 | 4 | Verifier | MVP | 15 | 14 | 93% |
 | 5 | Studio MVP | MVP | 24 | 19 | 79% |
 | 6 | MVP launch on testnet | MVP | 8 | 4 | 50% |
@@ -31,7 +31,7 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
 | X | Cross-cutting (docs, security, ops) | all | 17 | 14 | 82% |
-| **Total** | | | **170** | **137** | **81%** |
+| **Total** | | | **171** | **138** | **81%** |
 
 ---
 
@@ -155,6 +155,7 @@ Goal: an agent and a seller can complete M0 and M2 pacts with the SDK, MCP and C
 - [x] **K-19** State the four MCP behaviour hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on every tool, from what the handler actually does — wave · T · K-11 · FR-I2 (`feat/mcp-tool-annotations`, 2026-11-05)
 - [x] **K-20** `pactwright envelope`: load a verdict envelope from a reference, a URL or a file and report every check — wave · M · K-12 · kit#158 · `feat/cli-envelope` (2026-11-30)
 - [x] **K-21** `create-pactwright-seller`: scaffold a seller with one pact-protected route — core · M · K-15 · `feat/create-seller` (2026-11-30) · Installs from npm only once K-17 lands; until then `--kit` links a built checkout
+- [x] **K-22** Install the packages without npm: release tarballs on GitHub, and a scaffolder that depends on them by URL — core · M · K-21 · kit#185, release [`v0.1.0`](https://github.com/Pactwright/Pactwright-Kit/releases/tag/v0.1.0) (2026-11-30)
 - [ ] **K-17** Publish `@pactwright/*` 0.1.0 to npm — core · T · K-16 — reopened: not on npm
 
 ## Phase 4 — Verifier (`pactwright-kit/services/verifier`)
@@ -348,6 +349,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-11-30 | kit#185, kit#186, release `v0.1.0` | `K-22` added `[x]`, Phase 3 21/18 → 22/19, total 170/137 → 171/138 | The Kit packages install without npm: release `v0.1.0` carries ten tarballs (the eight packages and the two vendored ones they depend on), and `create-pactwright-seller` depends on them by URL. Checked from an empty directory against the live release. K-17 (npm) stays open. |
 | 2026-11-30 | studio#133–#136, kit#183–#184 | `S-20`–`S-23` added `[x]`, `S-24` added `[~]`, `XC-17` added `[x]`, `K-20`, `K-21` added `[x]`; Phase 3 19/16 → 21/18, Phase 5 19/15 → 24/19, Phase X 16/13 → 17/14, total 162/130 → 170/137 | Mirrors eight tasks merged today. Studio: network stats, a seller's public record with an embeddable badge, Atom feeds of state changes, a verdict viewer that re-checks the signed envelope in the browser, a one-command local stack (ADR-022), and a playground where a visitor opens a real demo pact (ADR-023; open until core review and a demo account on the hosted deployment). Kit: `pactwright envelope` and `create-pactwright-seller`. Nothing is on npm; K-17 stays open. |
 | 2026-11-30 | `docs/readme-plain-language` (site, and the same branch in contracts, kit and studio) | — | The READMEs of every repo and the organisation profile rewritten in plainer language: emoji and title case removed from headings, dashes and decorative bold replaced. The profile's three live-service links pointed at the retired Render hosts and now point at the Vercel ones; its sentence about Render cold starts was removed with them. |
 | 2026-11-30 | `feat/release-clock` (studio#131) | `S-19` added `[~]`, Phase 5 18/15 → 19/15, total 161/130 → 162/130 | Mirrors Studio's S-19: a deadline clock on the pact page, the `/release` board and `POST /api/pacts/{id}/release`, which simulates `release` on-chain and hands a clean simulation to the facilitator (ADR-021, Proposed). Open until core review of the ADR, a sponsor key on the deployment and one real sponsored release. |
