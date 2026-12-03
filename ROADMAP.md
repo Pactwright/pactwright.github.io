@@ -8,7 +8,7 @@
 |---|---|
 | Last updated | 2026-12-03 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **147 / 180 tasks (82%)** |
+| Overall progress | **156 / 189 tasks (83%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -23,15 +23,15 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 0 | Foundations | — | 14 | 11 | 79% |
 | 1 | Contracts MVP | MVP | 21 | 21 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
-| 3 | Kit (SDK, MCP, CLI) | MVP | 23 | 20 | 87% |
+| 3 | Kit (SDK, MCP, CLI) | MVP | 30 | 27 | 90% |
 | 4 | Verifier | MVP | 16 | 15 | 94% |
-| 5 | Studio MVP | MVP | 30 | 25 | 83% |
+| 5 | Studio MVP | MVP | 32 | 27 | 84% |
 | 6 | MVP launch on testnet | MVP | 8 | 4 | 50% |
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
 | X | Cross-cutting (docs, security, ops) | all | 18 | 15 | 83% |
-| **Total** | | | **180** | **147** | **82%** |
+| **Total** | | | **189** | **156** | **83%** |
 
 ---
 
@@ -157,7 +157,14 @@ Goal: an agent and a seller can complete M0 and M2 pacts with the SDK, MCP and C
 - [x] **K-21** `create-pactwright-seller`: scaffold a seller with one pact-protected route — core · M · K-15 · `feat/create-seller` (2026-11-30) · Installs from npm only once K-17 lands; until then `--kit` links a built checkout
 - [x] **K-22** Install the packages without npm: release tarballs on GitHub, and a scaffolder that depends on them by URL — core · M · K-21 · kit#185, release [`v0.1.0`](https://github.com/Pactwright/Pactwright-Kit/releases/tag/v0.1.0) (2026-11-30)
 - [ ] **K-17** Publish `@pactwright/*` 0.1.0 to npm — core · T · K-16 — reopened: not on npm
+- [x] **K-23** Sellers answer non-delivery challenges: a delivery ledger, `challengeHandler`, and the verifier reading `pactwright.challenge_url` from the seller's account — core · M · V-07, ADR-020 · `feat/seller-challenge` (2026-12-03) · ADR-025 (Proposed); a 404 for an unknown pact is no verdict, never a DENY
+- [x] **K-24** `pactwright demo` and a hosted demo seller: one real testnet purchase, terms shown first, receipt verified — core · M · K-23, V-16 · `feat/demo-seller` (2026-12-03) · Sells a fortune for 0.01 USDC; condition `json.schema`, judged without a model
+- [x] **K-25** A facilitator that throws is answered, not crashed on: 402 for a rejected payment, 502 saying whether the buyer was charged — core · S · K-06 · `fix/facilitator-errors` (2026-12-03) · Found by the first live demo purchase (401 surfaced as a bare 500)
 - [x] **K-26** MCP `get_pact` and `dispute` wired, and the agent's verifier client fixed to speak the verifier's real protocol — core · M · K-13, V-07 · `feat/mcp-pact-and-dispute` (2026-12-03) · The old client could never get a verdict from the real verifier
+- [x] **K-27** `pactwright canary`: a scheduled, complete testnet pact (buy, receipt, evidence, verdict, sweep) reported to Studio's `/status` — core · M · K-24, K-26 · `feat/canary` (2026-12-03) · Runs every 6 h from `pactwright-evidence`; needs `FACILITATOR_API_KEY` on the demo seller to pass
+- [x] **K-28** `@pactwright/testing`: an in-memory network for testing sellers and agents, with the real verifier; the verifier ships as a library — core · M · K-26, K-27 · `feat/testing-kit` (2026-12-03)
+- [x] **K-29** `@pactwright/ai-tools`: the buyer tools for the Vercel AI SDK, LangChain.js and the OpenAI Agents SDK — core · M · K-26, K-28 · `feat/ai-tools` (2026-12-03)
+- [x] **K-30** An exact-refund settlement names its pact, so the facilitator can record it and Studio can show it — core · S · K-06 · ADR-026 (Studio) · `feat/exact-pact-record` (2026-12-03)
 
 ## Phase 4 — Verifier (`pactwright-kit/services/verifier`)
 
@@ -216,6 +223,8 @@ Goal: public pact pages and certificates backed by an indexer and anchorer.
 - [x] **S-28** TTL keeper: extend the `pact` contract's instance and code before they archive, so no caller pays the restore — core · M · S-19 · ADR-024 · `feat/keepers` (2026-12-03)
 - [x] **S-29** Auto-release keeper: release escrow the chain confirms is due, on a schedule — core · M · S-19 · ADR-024 · `feat/keepers` (2026-12-03)
 - [x] **S-30** Live canary on `/status`: record each scheduled testnet pact and show the last live purchase — core · M · S-27, Kit K-27 · `feat/canary` (2026-12-03)
+- [x] **S-31** Webhooks: a signed POST for every state change of an address's pacts, with retries and a delivery log — core · M · S-02 · `feat/webhooks` (2026-12-03)
+- [x] **S-32** Exact-refund pacts in Studio, from the facilitator's record, each id recomputed and each transfer read from Horizon — core · M · S-02, Kit K-30 · ADR-026 (Proposed) · `feat/exact-refund-pacts` (2026-12-03)
 
 ## Phase 6 — MVP launch (testnet)
 
@@ -358,7 +367,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
-| 2026-12-03 | kit#187, kit#191, contracts#120, studio#137–#141 | `K-26`, `V-16`, `XC-18`, `S-25`–`S-30` added `[x]`; Phase 3 22/19 → 23/20, Phase 4 15/14 → 16/15, Phase 5 24/19 → 30/25, Cross-cutting 17/14 → 18/15, total 171/138 → 180/147 | Mirrors the tasks merged in the repos since 2026-11-30: model-free conditions, the wired MCP `get_pact`/`dispute` and the fixed verifier client, the release-rule vectors, and Studio's status page, buyer statements, seller doctor, the two keepers and the live canary. Tasks still in open PRs (K-23–K-25, K-27–K-29, S-31) are added when they merge. |
+| 2026-12-03 | kit#187, kit#191, contracts#120, studio#137–#141 | `K-26`, `V-16`, `XC-18`, `S-25`–`S-30` added `[x]`; Phase 3 22/19 → 23/20, Phase 4 15/14 → 16/15, Phase 5 24/19 → 30/25, Cross-cutting 17/14 → 18/15, total 171/138 → 180/147 | Mirrors the tasks merged in the repos since 2026-11-30: model-free conditions, the wired MCP `get_pact`/`dispute` and the fixed verifier client, the release-rule vectors, and Studio's status page, buyer statements, seller doctor, the two keepers and the live canary. Later the same day: `K-23`–`K-25`, `K-27`–`K-30`, `S-31`, `S-32` merged and added `[x]`; Phase 3 → 30/27, Phase 5 → 32/27, total → 189/156. |
 | 2026-11-30 | kit#185, kit#186, release `v0.1.0` | `K-22` added `[x]`, Phase 3 21/18 → 22/19, total 170/137 → 171/138 | The Kit packages install without npm: release `v0.1.0` carries ten tarballs (the eight packages and the two vendored ones they depend on), and `create-pactwright-seller` depends on them by URL. Checked from an empty directory against the live release. K-17 (npm) stays open. |
 | 2026-11-30 | studio#133–#136, kit#183–#184 | `S-20`–`S-23` added `[x]`, `S-24` added `[~]`, `XC-17` added `[x]`, `K-20`, `K-21` added `[x]`; Phase 3 19/16 → 21/18, Phase 5 19/15 → 24/19, Phase X 16/13 → 17/14, total 162/130 → 170/137 | Mirrors eight tasks merged today. Studio: network stats, a seller's public record with an embeddable badge, Atom feeds of state changes, a verdict viewer that re-checks the signed envelope in the browser, a one-command local stack (ADR-022), and a playground where a visitor opens a real demo pact (ADR-023; open until core review and a demo account on the hosted deployment). Kit: `pactwright envelope` and `create-pactwright-seller`. Nothing is on npm; K-17 stays open. |
 | 2026-11-30 | `docs/readme-plain-language` (site, and the same branch in contracts, kit and studio) | — | The READMEs of every repo and the organisation profile rewritten in plainer language: emoji and title case removed from headings, dashes and decorative bold replaced. The profile's three live-service links pointed at the retired Render hosts and now point at the Vercel ones; its sentence about Render cold starts was removed with them. |
