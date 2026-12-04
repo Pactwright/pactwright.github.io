@@ -8,7 +8,7 @@
 |---|---|
 | Last updated | 2026-12-04 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **157 / 189 tasks (83%)** |
+| Overall progress | **158 / 190 tasks (83%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -30,8 +30,8 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
-| X | Cross-cutting (docs, security, ops) | all | 18 | 15 | 83% |
-| **Total** | | | **189** | **157** | **83%** |
+| X | Cross-cutting (docs, security, ops) | all | 19 | 16 | 84% |
+| **Total** | | | **190** | **158** | **83%** |
 
 ---
 
@@ -316,6 +316,7 @@ Goal: every remaining source-project feature, and M1 if it becomes safe.
 - [x] **XC-16** The public site wears the register identity: one token layer, no blue, no violet, no gradient, and a scroll reveal that leaves the words in the HTML — core · H · XC-12, S-18 · `feat/site-brand-register` (site, 2026-11-08) · The docs and the home page were still the old blue-glass build after Studio moved to the register. `src/styles/tokens.css` was rewritten to the same 18 tokens — ground `#12100e`, five surfaces, five inks, sealing-wax `#e0505f` (`#ea6170` hover, `#f07a86` as text), moss/brass/rust state inks — and the old names (`--teal`, `--indigo`, `--glass*`, `--card-*`, `--ink-*`) are kept as aliases of those tokens, so 936 lines of `landing.css` and 373 of `docs.css` re-themed without a rewrite. The wash went first: `--block-grid` was a CSS gradient and is a flat 56 px SVG rule tile now, the two `linear-gradient` mask fades on the header nav and both `@supports (backdrop-filter)` glass blocks (header, panels, cards) are deleted, and the last blue-ish literals in the simulator (`rgba(13,20,40,.7)`, `rgba(24,33,70,.7)`, `rgba(22,32,66,.45)`, `rgba(45,212,191,.08)`) became surface and accent tokens — a grep for gradient syntax and for the blue→violet hex range returns comments only. Starlight is remapped rather than restyled (`--sl-color-gray-1…7` onto the ink and surface steps, inline code on bone, the page a flat hairline panel), the current sidebar entry lit in moss, asides on accent/brass/rust. The identity is drawn as well as painted: `src/components/StageRail.astro` is Studio's five-stage rail ported to Astro with `pathLength="1"` strokes that draw once on arrival, set in a `.rail-plate` under the "step by step" heading. Motion is `scroll-reveal` on the hero and four bands (IntersectionObserver at 5 % with a −40 px margin, 70 ms child stagger, unobserve after arrival), and `js-ready` is added only when the observer exists, so a visitor without JavaScript reads every section. Measured on the build at 1440 and 390: 23 pages, `overflowX` 0 and 0 console errors on `/`, `/docs/`, `/docs/concepts/lifecycle/` and `/docs/quickstart/`, all five reveals reach `is-visible`, the hero pact ID computes to `rgb(238,236,233)`, and the docs table scrolls (324 px visible of 512) instead of crushing a column. `check-links` passes. No new dependency. · home: site
 - [x] **XC-17** One command starts a working Pactwright locally: database, a private Stellar network with the contracts deployed, Studio and the verifier — core · H · S-10 · ADR-022 · `feat/local-stack` (2026-11-30) · No facilitator in the stack, and judging a delivery needs a model key
 - [x] **XC-18** Release-rule test vectors: what `release` answers by state, metering, silence and ledger, produced by the contract — core · M · C-10 · `test/release-rule-vectors` (2026-12-03) · Ties Studio's copy of the rule to the contract
+- [x] **XC-19** ESLint on every PR (Next's core-web-vitals and TypeScript rules), with the errors it found fixed — core · T · F-07 · `chore/eslint` (2026-12-03) · Warnings left: four `<img>` tags kept on purpose for the Lighthouse budget
 
 ---
 
@@ -367,7 +368,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
-| 2026-12-04 | studio `docs/s19-done` | `S-19` → `[x]`; Phase 5 27 → 28, total 156 → 157 | ADR-021 accepted; first sponsored `release` on testnet through Studio, tx `76acf1d0ea27fe209fb0816a77e7c701cc649a75a7a5b3c232a421f476e00694`, 1 USDC back to pact `a81d85e8…2027`'s buyer. |
+| 2026-12-04 | studio `docs/s19-done`, studio#144 | `S-19` → `[x]`, `XC-19` added `[x]` (from studio#144, not mirrored before); Phase 5 27 → 28, Cross-cutting 18/15 → 19/16, total 156/189 → 158/190 | ADR-021 accepted; first sponsored `release` on testnet through Studio, tx `76acf1d0ea27fe209fb0816a77e7c701cc649a75a7a5b3c232a421f476e00694`, 1 USDC back to pact `a81d85e8…2027`'s buyer. |
 | 2026-12-03 | kit#187, kit#191, contracts#120, studio#137–#141 | `K-26`, `V-16`, `XC-18`, `S-25`–`S-30` added `[x]`; Phase 3 22/19 → 23/20, Phase 4 15/14 → 16/15, Phase 5 24/19 → 30/25, Cross-cutting 17/14 → 18/15, total 171/138 → 180/147 | Mirrors the tasks merged in the repos since 2026-11-30: model-free conditions, the wired MCP `get_pact`/`dispute` and the fixed verifier client, the release-rule vectors, and Studio's status page, buyer statements, seller doctor, the two keepers and the live canary. Later the same day: `K-23`–`K-25`, `K-27`–`K-30`, `S-31`, `S-32` merged and added `[x]`; Phase 3 → 30/27, Phase 5 → 32/27, total → 189/156. |
 | 2026-11-30 | kit#185, kit#186, release `v0.1.0` | `K-22` added `[x]`, Phase 3 21/18 → 22/19, total 170/137 → 171/138 | The Kit packages install without npm: release `v0.1.0` carries ten tarballs (the eight packages and the two vendored ones they depend on), and `create-pactwright-seller` depends on them by URL. Checked from an empty directory against the live release. K-17 (npm) stays open. |
 | 2026-11-30 | studio#133–#136, kit#183–#184 | `S-20`–`S-23` added `[x]`, `S-24` added `[~]`, `XC-17` added `[x]`, `K-20`, `K-21` added `[x]`; Phase 3 19/16 → 21/18, Phase 5 19/15 → 24/19, Phase X 16/13 → 17/14, total 162/130 → 170/137 | Mirrors eight tasks merged today. Studio: network stats, a seller's public record with an embeddable badge, Atom feeds of state changes, a verdict viewer that re-checks the signed envelope in the browser, a one-command local stack (ADR-022), and a playground where a visitor opens a real demo pact (ADR-023; open until core review and a demo account on the hosted deployment). Kit: `pactwright envelope` and `create-pactwright-seller`. Nothing is on npm; K-17 stays open. |
