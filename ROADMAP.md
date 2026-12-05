@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-05 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **158 / 190 tasks (83%)** |
+| Overall progress | **159 / 190 tasks (84%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -26,12 +26,12 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 3 | Kit (SDK, MCP, CLI) | MVP | 30 | 27 | 90% |
 | 4 | Verifier | MVP | 16 | 15 | 94% |
 | 5 | Studio MVP | MVP | 32 | 28 | 88% |
-| 6 | MVP launch on testnet | MVP | 8 | 4 | 50% |
+| 6 | MVP launch on testnet | MVP | 8 | 5 | 63% |
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
 | X | Cross-cutting (docs, security, ops) | all | 19 | 16 | 84% |
-| **Total** | | | **190** | **158** | **83%** |
+| **Total** | | | **190** | **159** | **84%** |
 
 ---
 
@@ -233,7 +233,7 @@ Goal: a public, verifiable MVP that is Drips- and SCF-ready.
 - [x] **L-01** Run every MVP scenario on testnet (M0 ALLOW, DENY, non-delivery; M2 ALLOW, DENY, silence) and link the transactions in all 3 READMEs — core · M · K-16 (Kit#77 + contracts#62 + studio#24, 2026-10-29) · home: org
 - [x] **L-02** READMEs in the Problem → Why Stellar → Architecture → Quickstart format — wave · M · L-01 (contracts#59, Kit#67, studio#23, 2026-10-28) · home: org
 - [x] **L-08** Hosted testnet facilitator with the `pact` scheme (Accensa) and the nightly x402 e2e pointed at it (hosted on Render with `pact` and API keys; the nightly e2e's x402 rows pass through it in CI (Kit#90), 2026-10-29) · home: org
-- [ ] **L-03** Install the Drips Wave app; write ≥ 25 well-scoped issues per repo; apply all 3 repos — core · M · L-01 · project_structure §7 · home: org
+- [x] **L-03** Install the Drips Wave app; write ≥ 25 well-scoped issues per repo; apply all 3 repos — core · M · L-01 · project_structure §7 · home: org (contracts#24, 2026-12-05) · `drips-wave` app installed on the org; issues written: contracts 76, Kit 103, studio 54; all three repos submitted to Stellar Wave (confirmed by the maintainer)
 - [ ] **L-04** Onboard 3 independent testnet sellers — core · M · L-01 · **reopened 2026-11-02**: 0 of 3; the three sellers in contracts#75 have invalid Stellar keys and domains that do not resolve (`docs/TESTNET_SELLERS.md` corrected) · home: org
 - [~] **L-05** Reach MVP metrics: 100 testnet pacts, 90% verdict accuracy, `settle` < 1% of 1 USDC — core · M · L-04 · PRD §8 · **reopened 2026-11-02**: measured 2026-11-02: 49 testnet pacts (target 100), real-model accuracy 29/29 and settle 12,059 stroops met; the 114 pacts and 94.2% in contracts#75 had no source · home: org
 - [~] **L-06** SCF tranche 1 submission with MVP evidence — core · M · L-05 · **reopened 2026-11-02**: a draft exists (`docs/scf/TRANCHE_1_SUBMISSION.md`); not submitted, and its MVP evidence (L-05) is not met · home: org
@@ -272,8 +272,8 @@ Goal: metering, disputes, dashboards, the first add-ons, and M0 on mainnet.
 Goal: M2 on mainnet, audited.
 
 - [~] **P8-01** Audit scope: `pact`, vendored `RefundVault`/`ReceiptAnchor`, facilitator `pact` scheme; pick an auditor — core · M · P7-01 · **reopened 2026-11-02**: scope written (contracts#74, #80); no auditor has been picked
-- [~] **P8-02** Fix audit findings; publish the report — core · H · P8-01 · **reopened 2026-11-02**: contracts#81 fixed H-01 and M-01 from an internal pre-audit review, not an independent audit; H-02 (cross-network replay) is open and blocks P8-03
-- [ ] **P8-03** Deploy `pact` + `ReceiptAnchor` to pubnet with the guard; `deployments/pubnet.env` — core · M · P8-02
+- [~] **P8-02** Fix audit findings; publish the report — core · H · P8-01 · **reopened 2026-11-02**: contracts#81 fixed H-01 and M-01 from an internal pre-audit review, not an independent audit; H-02 (cross-network replay) is fixed in code by ADR-027 (contracts#126, 2026-12-05); the independent audit is still pending
+- [~] **P8-03** Deploy `pact` + `ReceiptAnchor` to pubnet with the guard; `deployments/pubnet.env` — core · M · P8-02 · H-02 fixed (ADR-027, contracts#126, Kit#207, studio#150); the pubnet deploy waits on the independent audit (P8-01, P8-02), a testnet redeploy, and the pubnet inputs in `deployments/pubnet.env`
 - [ ] **P8-04** Harden the Accensa facilitator for production (pubnet fee ceiling, settlement evidence, monitoring) — core · H · X-08 — reopened: facilitator work, not done · home: accensa/x402-facilitator-stellar
 - [x] **P8-05** Mainnet verifier operation and key policy; answer Q4 — core · M · V-10 · Q4 (kit#73, 2026-10-29)
 - [ ] **P8-06** Pubnet rent/TTL measurement with `budget-report`; re-baseline budgets — wave · M · P8-03
@@ -368,6 +368,8 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-05 | contracts#24 | L-03 `[x]` | The three repos are submitted to Stellar Wave, as confirmed by the maintainer. The `drips-wave` GitHub App is installed on the org, and the repos have 76 (contracts), 103 (Kit) and 54 (studio) issues written, each above the 25 that L-03 asks for. Open now: 36, 26 and 15; XC-06 asks for at least 15 open per repo, which studio meets exactly. Phase 6 4 → 5/8 (63%); total 158 → **159/190 (84%)**. |
+| 2026-12-05 | contracts#126, Kit#207, studio#150 | P8-03 `[ ]` → `[~]`, P8-02 (status unchanged) | Audit finding H-02 (cross-deployment and cross-network replay) is fixed in code, which removes the code blocker on the pubnet deploy. **ADR-027**: `pact_id = sha256(xdr(contract) ‖ xdr(buyer) ‖ xdr(seller) ‖ nonce ‖ condition_hash)`, where `contract` is the `pact` contract (M2) or the USDC SAC (M0). Soroban contract addresses are derived from the network ID, and every attestation, voucher, delivery receipt and receipt leaf commits to `pact_id`, so none can be replayed on another network or instance. Contracts, Kit `hashing.ts` and Studio `lib/pact-id.ts` change together against the regenerated `pact_id.json` vectors. The pubnet deploy still waits on the independent audit, a testnet redeploy with the new WASM, and the pubnet inputs. Progress unchanged. |
 | 2026-12-04 | studio `docs/s19-done`, studio#144 | `S-19` → `[x]`, `XC-19` added `[x]` (from studio#144, not mirrored before); Phase 5 27 → 28, Cross-cutting 18/15 → 19/16, total 156/189 → 158/190 | ADR-021 accepted; first sponsored `release` on testnet through Studio, tx `76acf1d0ea27fe209fb0816a77e7c701cc649a75a7a5b3c232a421f476e00694`, 1 USDC back to pact `a81d85e8…2027`'s buyer. |
 | 2026-12-03 | kit#187, kit#191, contracts#120, studio#137–#141 | `K-26`, `V-16`, `XC-18`, `S-25`–`S-30` added `[x]`; Phase 3 22/19 → 23/20, Phase 4 15/14 → 16/15, Phase 5 24/19 → 30/25, Cross-cutting 17/14 → 18/15, total 171/138 → 180/147 | Mirrors the tasks merged in the repos since 2026-11-30: model-free conditions, the wired MCP `get_pact`/`dispute` and the fixed verifier client, the release-rule vectors, and Studio's status page, buyer statements, seller doctor, the two keepers and the live canary. Later the same day: `K-23`–`K-25`, `K-27`–`K-30`, `S-31`, `S-32` merged and added `[x]`; Phase 3 → 30/27, Phase 5 → 32/27, total → 189/156. |
 | 2026-11-30 | kit#185, kit#186, release `v0.1.0` | `K-22` added `[x]`, Phase 3 21/18 → 22/19, total 170/137 → 171/138 | The Kit packages install without npm: release `v0.1.0` carries ten tarballs (the eight packages and the two vendored ones they depend on), and `create-pactwright-seller` depends on them by URL. Checked from an empty directory against the live release. K-17 (npm) stays open. |
