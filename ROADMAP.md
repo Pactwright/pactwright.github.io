@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-05 |
+| Last updated | 2026-12-17 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **159 / 190 tasks (84%)** |
+| Overall progress | **188 / 219 tasks (86%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -21,7 +21,7 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | Phase | Scope | Release | Tasks | Done | % |
 |---|---|---|---|---|---|
 | 0 | Foundations | — | 14 | 11 | 79% |
-| 1 | Contracts MVP | MVP | 21 | 21 | 100% |
+| 1 | Contracts MVP | MVP | 45 | 45 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
 | 3 | Kit (SDK, MCP, CLI) | MVP | 30 | 27 | 90% |
 | 4 | Verifier | MVP | 16 | 15 | 94% |
@@ -30,8 +30,8 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
-| X | Cross-cutting (docs, security, ops) | all | 19 | 16 | 84% |
-| **Total** | | | **190** | **159** | **84%** |
+| X | Cross-cutting (docs, security, ops) | all | 24 | 21 | 88% |
+| **Total** | | | **219** | **188** | **86%** |
 
 ---
 
@@ -117,6 +117,30 @@ Goal: the `pact` escrow contract on testnet, fully tested and cost-bounded.
 - [x] **C-19** `EVENTS.md`, `INVARIANTS.md`, `BENCHMARKS.md`, `SECURITY_MODEL.md` — wave · M · C-12 (#57, 2026-10-28)
 - [x] **C-20** Deploy Pactwright's own `ReceiptAnchor` instance on testnet (admin = anchorer key) — core · M · C-14, F-11 (#55, 2026-10-28)
 - [x] **C-21** Tier B testnet baselines: scripted stateful flow (test token SAC, open → signed verdict → settle/release/close_meter as real transactions), record network CPU, read/write bytes, entries and fees in `budget.toml` + BENCHMARKS.md, enable `budget-report.yml` — core · H · C-12, C-17, F-11 · ARCH §10 · Done when: every entrypoint has a network-measured baseline and the post-merge job runs. (#58, 2026-10-28)
+- [x] **C-22** `test/edge_single_attestation.rs`: the second attestation is refused across all four ALLOW/DENY permutations, an identical replay, a foreign `envelope_hash`, and attempts after `Settled` and `Released`, with the stored pact and all three balances proven unchanged — wave · M · C-05, C-11 · ARCH §4.5 inv. 5 (#230, 2026-12-16)
+- [x] **C-23** `test/edge_meter_arithmetic.rs`: `close_meter` at `units = 0`, `1`, exact `units * unit_price == cap`, one above the cap, and an `i128`-overflowing product, with buyer and seller deltas asserted at every accepted boundary — wave · M · P7-01, C-11 · ARCH §4.4 (#230, 2026-12-16)
+- [x] **C-24** `test/edge_meter_signatures.rs`: usage vouchers bound to their pact and their meter key: cross-pact replay, a foreign `meter_key`, verifier-signed and seller-signed vouchers, a single-bit-flipped signature, tampered `units`, and callers who are not the seller — wave · M · P7-01, C-11 · ARCH §4.4, ADR-010 (#230, 2026-12-16)
+- [x] **C-25** `test/edge_open_deadlines.rs`: the `open` deadline rejection matrix (expired, inverted, equal, past `max_pact_ledgers`, `u32::MAX`) on metered and non-metered params, plus the exact `max_pact_ledgers` boundary that opens — wave · M · C-04, C-10 · ARCH §4.3 (#230, 2026-12-16)
+- [x] **C-26** `test/edge_open_guards.rs`: the `open` rejection matrix — non-positive caps, self-dealing in both directions, an underfunded buyer, the wrong token, the contract address as buyer, and a reused nonce under another condition — each asserting the rejection *and* that no record, balance or event moved — wave · M · C-04, C-09 · #137 · `test/edge-anchoring-admin-fixture-suites` (2026-12-16)
+- [x] **C-27** `test/integration_receipt_anchor.rs`: four real terminal pacts (full settle, partial settle, denied release, metered close) folded into one sorted-pair SHA-256 batch in the vendored `ReceiptAnchor` and proven leaf by leaf, with odd-count and single-leaf trees and tamper negatives on amount, ledger, root and deployment — wave · H · C-14, C-15, P7-01 · #138 · `test/edge-anchoring-admin-fixture-suites` (2026-12-16)
+- [x] **C-28** `test/edge_no_admin_funds.rs`: Rule #1 under attack — `settle`, `close_meter` and `release` attempted as `admin` with only its own signature across Funded, Allowed, Denied and metered pacts, plus a verifier rotation attempted as a forge path — wave · M · C-06, C-07, C-08, C-11 · #145 · `test/edge-anchoring-admin-fixture-suites` (2026-12-16)
+- [x] **C-29** `test/edge_settle_guards.rs`: `settle` authorization and state-guard matrix — buyer, admin and third party refused under `mock_auths`; Funded, Denied, Settled, Released, metered, past `settle_deadline` and double-settle rejections; `close_meter` as the only metered path; each rejected call proves no balance or record moved — wave · M · P7-01, C-06, C-11 · #142 · `feat/pactwright-issues-142-143-148-149` (2026-12-16)
+- [x] **C-30** `test/edge_constructor.rs`: constructor validation for `max_pact_ledgers` (`0` rejected, `1` and `u32::MAX` accepted), `get_config` field parity, `set_verifier` rotating only the verifier, and `get_pact` on a fresh deployment returning `PactNotFound` — wave · M · C-08 · #143 · `feat/pactwright-issues-142-143-148-149` (2026-12-16)
+- [x] **C-31** `pact-sign verify-verdict`: offline Ed25519 verification of a JSON `VerdictAttestation` against the contract's `pactwright-verdict-v1:` digest and `test-vectors/verdict_attestation.json`, with exit 0/1/2 handling and clean malformed-input rejection — wave · M · C-03 · #148 · `feat/pactwright-issues-142-143-148-149` (2026-12-16)
+- [x] **C-32** `pact-sign verify-usage`: offline buyer-signed `UsageVoucher` verification against `test-vectors/usage_voucher.json`; units `0` verifies, `+1` unit is rejected, exit 0/1/2 handling — wave · M · P7-01 · #149 · `feat/pactwright-issues-142-143-148-149` (2026-12-16)
+- [x] **C-33** `test/edge_release_callers.rs`: `release` pays the whole cap to the buyer whoever signs it — buyer, seller, admin and a stranger across the Denied, Silence-Refund, stale-ALLOW and unsettled-metered paths — with `env.auths()` proven empty, every rejection leaving the escrow intact, and `NotReleasable` held on the exact deadline ledgers and under `Silence::Pay` — wave · M · C-06, C-11 · ARCH §4.5 inv. 1, 3 · #140 · `test/edge-release-verdict-event-suites` (2026-12-17)
+- [x] **C-34** `test/edge_verdict_binding.rs`: every `record_verdict` refusal is signed by the pact's own snapshotted verifier over the bytes the contract asks for, so only the payload binding differs — cross-pact replay, foreign `condition_hash`, post-signing `envelope_hash` and verdict swaps, `issued_ledger` outside `[opened_ledger, now]` — and five refusals must not burn the one attestation slot — wave · M · C-05, C-11 · ARCH §4.5 inv. 5, 6 · #141 · `test/edge-release-verdict-event-suites` (2026-12-17)
+- [x] **C-35** `test/edge_budget_branches.rs`: the published Tier A ceilings re-measured on the secondary branches — two-transfer partial settle, `Silence::Pay` settle, silence and deadline release, `close_meter` at one unit and at exactly the cap — plus the three refusal paths, each with an unbudgeted companion test proving the money actually moved — wave · M · C-12 · ARCH §10 · `budget.toml` · #146 · `test/edge-release-verdict-event-suites` (2026-12-17)
+- [x] **C-36** `test/edge_event_payloads.rs`: the wire bytes of all six lifecycle events as Studio's indexer decodes them — topic pair, payload key names, stored key order, value types, enum discriminants and amounts — cross-checked against the SAC transfers in the same invocation, with zero events on every rejected transition — wave · M · C-19 · ARCH §4.6 · `docs/EVENTS.md` · #147 · `test/edge-release-verdict-event-suites` (2026-12-17)
+- [x] **C-37** `test/fuzz.rs`: `fuzz_metered_amounts_sum_to_cap` and `fuzz_usage_voucher_binds_pact_key_and_units` bolero properties — random cap, unit price and voucher units settle with `to_seller + to_buyer == cap` and an empty escrow, and vouchers with a wrong signature, wrong `pact_id`, different/decreasing units or a foreign meter key never settle — wave · H · C-16, P7-01 · ARCH §4.4, ADR-010 · #85 · `test/fuzz-events-auth-coverage` (2026-12-17)
+- [x] **C-38** `docs/EVENTS.md`: decoded examples of `opened`, `verdict`, `settled` and `released` from real testnet transactions on the deployed `pact` contract, with topics, data, stroop amounts, transaction links, the `getEvents` request and CLI decode commands; `meter_closed` and `verifier_set` marked no testnet example yet — wave · T · C-19 · #87 · `test/fuzz-events-auth-coverage` (2026-12-17)
+- [x] **C-39** `test/lifecycle.rs`: one authorization test per entrypoint — `record_verdict` (none), `close_meter` (seller), `extend_pact_ttl` (none), `set_verifier` (admin, and fails without admin auth) — wave · M · C-09 · ARCH §4.4 · #90 · `test/fuzz-events-auth-coverage` (2026-12-17)
+- [x] **C-40** `scripts/verify-deployment.sh`: fetches the on-chain WASM for `pact` and `ReceiptAnchor` from `deployments/<network>.env`, hashes each with SHA-256, prints one `OK`/`MISMATCH` line per contract, exits non-zero on mismatch, fetch failure, or empty env values (including undeployed `pubnet`), with offline unit tests (`scripts/test-verify-deployment.sh`) and `DEPLOYMENTS.md` docs — wave · M · C-17 · #84 · `feat/verify-deployment-wasm-hash` (2026-12-17)
+- [x] **C-41** `tools/pact-sign`: `keygen` subcommand with deterministic `--seed <32-byte-hex>` or OS CSPRNG, and `--format json|env` output — wave · T · C-21 · closes #154 (2026-12-16)
+- [x] **C-42** `tools/pact-sign`: `verify-vectors --dir <path>` checks every required vector file and prints a per-file pass/fail table — wave · M · C-21 · closes #157 (2026-12-16)
+- [x] **C-43** `tools/pact-sign`: `verify-merkle` offline sorted-pair SHA-256 proof verifier with certificate JSON input and `--verbose` trace — wave · M · C-21 · ARCH §4.3, ADR-005 · closes #152 (2026-12-16)
+- [x] **C-44** `tools/pact-sign`: `--stdin` JSON piping across signing commands with `PACT_SIGN_SECRET_HEX` and 1 MiB limit — wave · M · C-21 · closes #155 (2026-12-16)
+- [x] **C-45** `test/edge_partial_amounts.rs`: partial verdict amount boundary matrix (`0`, `1`, `cap - 1`, `cap`, `cap + 1`, negative) across small (`10` stroops) and large USDC (`100_000_000_000` stroops) caps, asserting exact buyer/seller/escrow balance deltas and `to_seller + to_buyer == cap` on every `settled` event — wave · M · C-05, C-06, C-11 · ARCH §4.5 inv. 2, 3 · #128 · `test/edge-partial-verdict-128` (2026-12-17)
 
 ## Phase 2 — Facilitator `pact` scheme (`accensa/x402-facilitator-stellar`)
 
@@ -317,6 +341,11 @@ Goal: every remaining source-project feature, and M1 if it becomes safe.
 - [x] **XC-17** One command starts a working Pactwright locally: database, a private Stellar network with the contracts deployed, Studio and the verifier — core · H · S-10 · ADR-022 · `feat/local-stack` (2026-11-30) · No facilitator in the stack, and judging a delivery needs a model key
 - [x] **XC-18** Release-rule test vectors: what `release` answers by state, metering, silence and ledger, produced by the contract — core · M · C-10 · `test/release-rule-vectors` (2026-12-03) · Ties Studio's copy of the rule to the contract
 - [x] **XC-19** ESLint on every PR (Next's core-web-vitals and TypeScript rules), with the errors it found fixed — core · T · F-07 · `chore/eslint` (2026-12-03) · Warnings left: four `<img>` tags kept on purpose for the Lighthouse budget
+- [x] **XC-20** `PactFixtureBuilder` in `contracts/testutils`: env, token, parties, seeded verifier and meter keys, and `OpenParams` / attestation / signature derivation for one scenario, with both deadlines overridable independently so a rejection test can be written without touching the contract — wave · M · C-09 · #144 · `test/edge-anchoring-admin-fixture-suites` (2026-12-16)
+- [x] **XC-21** `scripts/inspect-pact.sh`: read one pact from a public RPC and print it in the units a person reads — state, both deadlines, the verifier key, amounts in tokens (7 decimals) rather than stroops, and the contract's error *name* instead of `Error(Contract, #n)` — wave · M · C-12 · #96 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
+- [x] **XC-22** `docs/GLOSSARY.md`: every term the docs, contract and event names use, in one alphabetised page, each entry linking to the section that specifies it so the glossary never becomes the authority — wave · M · — · #98 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
+- [x] **XC-23** `docs/RUNBOOK-local-network.md`: an empty machine to an opened and settled pact on a local network, on a test token the guide deploys itself, with every command and its real output recorded and the teardown at the end — wave · M · C-21 · #99 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
+- [x] **XC-24** `pactwright-testutils` crate docs: the module-level page a newcomer reads before `builder.rs`, and the crate's first doc examples, compiled by `cargo test --doc` (0 → 2) — wave · S · XC-20 · #100 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
 
 ---
 
@@ -368,6 +397,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-17 | contracts#242 (site) | `C-22`–`C-45` (24) and `XC-20`–`XC-24` (5) added `[x]`; Phase 1 21/21 → 45/45, X 19/16 → 24/21, total 159/190 → 188/219 (86%), `Last updated` 2026-12-05 → 2026-12-17 | Mirrors the 24 contract tasks and the 5 `XC-20`–`XC-24` tasks merged in `Pactwright-contracts` on 2026-12-16 and 2026-12-17 (#230–#243, including C-45 from #128 merged after this branch's first push) that the master was missing; the repo's own `XC-12` row and two stale counts landed in contracts#242. Rows copied verbatim from `Pactwright-contracts/ROADMAP.md`. `node scripts/check-roadmap-sync.mjs` on the four live `main` roadmaps: exit 0 — `✓ in sync: 219 master tasks, kit=74, contracts=69, studio=53 — no divergence` (was exit 1, 29 problems). Closes contracts#51. |
 | 2026-12-05 | contracts#24 | L-03 `[x]` | The three repos are submitted to Stellar Wave, as confirmed by the maintainer. The `drips-wave` GitHub App is installed on the org, and the repos have 76 (contracts), 103 (Kit) and 54 (studio) issues written, each above the 25 that L-03 asks for. Open now: 36, 26 and 15; XC-06 asks for at least 15 open per repo, which studio meets exactly. Phase 6 4 → 5/8 (63%); total 158 → **159/190 (84%)**. |
 | 2026-12-05 | contracts#126, Kit#207, studio#150 | P8-03 `[ ]` → `[~]`, P8-02 (status unchanged) | Audit finding H-02 (cross-deployment and cross-network replay) is fixed in code, which removes the code blocker on the pubnet deploy. **ADR-027**: `pact_id = sha256(xdr(contract) ‖ xdr(buyer) ‖ xdr(seller) ‖ nonce ‖ condition_hash)`, where `contract` is the `pact` contract (M2) or the USDC SAC (M0). Soroban contract addresses are derived from the network ID, and every attestation, voucher, delivery receipt and receipt leaf commits to `pact_id`, so none can be replayed on another network or instance. Contracts, Kit `hashing.ts` and Studio `lib/pact-id.ts` change together against the regenerated `pact_id.json` vectors. The pubnet deploy still waits on the independent audit, a testnet redeploy with the new WASM, and the pubnet inputs. Progress unchanged. |
 | 2026-12-04 | studio `docs/s19-done`, studio#144 | `S-19` → `[x]`, `XC-19` added `[x]` (from studio#144, not mirrored before); Phase 5 27 → 28, Cross-cutting 18/15 → 19/16, total 156/189 → 158/190 | ADR-021 accepted; first sponsored `release` on testnet through Studio, tx `76acf1d0ea27fe209fb0816a77e7c701cc649a75a7a5b3c232a421f476e00694`, 1 USDC back to pact `a81d85e8…2027`'s buyer. |
