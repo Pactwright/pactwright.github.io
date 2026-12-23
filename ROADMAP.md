@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-23 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **188 / 219 tasks (86%)** |
+| Overall progress | **295 / 326 tasks (90%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -21,17 +21,17 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | Phase | Scope | Release | Tasks | Done | % |
 |---|---|---|---|---|---|
 | 0 | Foundations | — | 14 | 11 | 79% |
-| 1 | Contracts MVP | MVP | 45 | 45 | 100% |
+| 1 | Contracts MVP | MVP | 69 | 69 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
-| 3 | Kit (SDK, MCP, CLI) | MVP | 30 | 27 | 90% |
-| 4 | Verifier | MVP | 16 | 15 | 94% |
+| 3 | Kit (SDK, MCP, CLI) | MVP | 67 | 64 | 96% |
+| 4 | Verifier | MVP | 52 | 51 | 98% |
 | 5 | Studio MVP | MVP | 32 | 28 | 88% |
 | 6 | MVP launch on testnet | MVP | 8 | 5 | 63% |
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
-| X | Cross-cutting (docs, security, ops) | all | 24 | 21 | 88% |
-| **Total** | | | **219** | **188** | **86%** |
+| X | Cross-cutting (docs, security, ops) | all | 34 | 31 | 91% |
+| **Total** | | | **326** | **295** | **90%** |
 
 ---
 
@@ -141,6 +141,30 @@ Goal: the `pact` escrow contract on testnet, fully tested and cost-bounded.
 - [x] **C-43** `tools/pact-sign`: `verify-merkle` offline sorted-pair SHA-256 proof verifier with certificate JSON input and `--verbose` trace — wave · M · C-21 · ARCH §4.3, ADR-005 · closes #152 (2026-12-16)
 - [x] **C-44** `tools/pact-sign`: `--stdin` JSON piping across signing commands with `PACT_SIGN_SECRET_HEX` and 1 MiB limit — wave · M · C-21 · closes #155 (2026-12-16)
 - [x] **C-45** `test/edge_partial_amounts.rs`: partial verdict amount boundary matrix (`0`, `1`, `cap - 1`, `cap`, `cap + 1`, negative) across small (`10` stroops) and large USDC (`100_000_000_000` stroops) caps, asserting exact buyer/seller/escrow balance deltas and `to_seller + to_buyer == cap` on every `settled` event — wave · M · C-05, C-06, C-11 · ARCH §4.5 inv. 2, 3 · #128 · `test/edge-partial-verdict-128` (2026-12-17)
+- [x] **C-46** `pact-sign sign-delivery` and `verify-delivery`: delivery-receipt signing and offline verification over raw body bytes from `--body-file` or stdin (binary-safe, empty body included) against `test-vectors/delivery_receipt.json`, with exit 0/1/2 handling — wave · M · C-03 · contracts#150 · `wave/contracts-issues-91-95-139-150` (2026-12-18)
+- [x] **C-47** `test/integration_refund_vault.rs`: vendored `RefundVault` M0 full and partial refund flows alongside M2 `pact` on one SAC token (double-refund and one-stroop-short rejections, unauthorized caller, and vault/escrow balance isolation) — wave · H · C-14, C-15 · contracts#139 · `wave/contracts-issues-91-95-139-150` (2026-12-18)
+- [x] **C-48** `scripts/deploy.sh --dry-run`: validate all inputs and print the `stellar` commands with signing identities as `<redacted>`, making no network call and leaving the env file unchanged — wave · T · C-17 · contracts#95 · `wave/contracts-issues-91-95-139-150` (2026-12-18)
+- [x] **C-49** `test/vectors_chained_e2e.rs`: verify signed settlement and silence release through the receipt and Merkle proof — wave · M · C-11 · contracts#181 (2026-12-18)
+- [x] **C-50** `test/vectors_open_params_xdr.rs`: pin OpenParams and metering ScVal encodings — wave · M · C-11 · contracts#182 (2026-12-18)
+- [x] **C-51** `test/vectors_endianness.rs`: check integer byte order independently for nonce, amounts and ledger — wave · M · C-11 · contracts#183 (2026-12-18)
+- [x] **C-52** `test/vectors_vendor_hashes.rs`: check every vendored WASM against SHA256SUMS and reject unlisted files — wave · M · C-14 · contracts#184 (2026-12-18)
+- [x] **C-53** `pact-sign`: one exit-code table for every subcommand (0 ok, 1 usage/parse, 2 crypto/verify, 3 I/O) and a global `--json` error envelope `{"ok":false,"code","message"}` on stderr, tested in `tests/exit_codes.rs` — wave · M · C-21 · contracts#160 (2026-12-19)
+- [x] **C-54** `pact-sign inspect-cert <file|->`: offline certificate summary that recomputes the receipt leaf with `hashing::receipt_leaf`, checks display amounts against the committed stroops and folds the Merkle proof for anchored certificates; tampered certificates exit 2 — wave · M · C-21 · contracts#161 (2026-12-19)
+- [x] **C-55** `pact-sign stroops --to-stroops/--from-stroops`: exact decimal ⇄ `i128` stroop conversion with integer math only; rejects more than 7 decimals, scientific notation, signs, negatives and `i128` overflow — wave · T · C-21 · contracts#163 (2026-12-19)
+- [x] **C-56** `tools/pact-sign/README.md`: every subcommand, stdin/env conventions, exit codes and examples run against the binary; `tests/readme_sync.rs` fails when `--help` and the README drift — wave · M · C-21 · contracts#166 (2026-12-19)
+- [x] **C-57** `test/vectors_usage_edge.rs`: pin `UsageVoucher` digests at `units = 0`, `1`, `i32::MAX`, `2^31` and `u32::MAX`, with independent XDR byte assembly, verdict-domain separation, swapped-units checks and ed25519 round-trip negatives — wave · M · C-03 · contracts#171 (2026-12-21)
+- [x] **C-58** `test/vectors_delivery_edge.rs`: delivery receipt digest parity for empty, single-zero-byte, invalid-UTF-8 binary and 64 KiB bodies, one-byte and trailing-newline differences, and ed25519 sign/verify round-trip negatives — wave · T · C-03 · contracts#172 (2026-12-21)
+- [x] **C-59** `test/vectors_receipt_leaf_edge.rs`: receipt leaf across all four transitions with present, zeroed and absent `envelope_hash`, `to_seller > i64::MAX`, `ledger = 0` and `u32::MAX`, seller/buyer swap and tamper negatives — wave · M · C-03 · contracts#173 (2026-12-21)
+- [x] **C-60** `test/vectors_merkle_sizes.rs`: sorted-pair SHA-256 trees of 1, 2, 3, 5, 7, 8, 15 and 16 leaves with pinned roots, per-leaf proofs, flipped leaf/sibling/root negatives, identical-leaf and malformed-proof cases — wave · M · C-03 · contracts#174 (2026-12-21)
+- [x] **C-61** `scripts/pubnet-preflight.sh`: read-only pubnet readiness checklist (clean tree, pubnet confirmation, `budget.toml` Tier B baselines, `Cargo.lock`, vendor hashes, audit scope, WASM magic/size, `cargo test --locked` with `--skip-tests`), stops at first failure with remediation and pass/fail summary; offline tests in `scripts/test-pubnet-preflight.sh` — wave · M · P8-03 · contracts#219 (2026-12-21)
+- [x] **C-62** `scripts/verify-bindings-fresh.sh`: generate TypeScript bindings into a temp dir, diff against `dist/bindings` or validate syntax, graceful message when `stellar` CLI is missing; offline tests in `scripts/test-verify-bindings-fresh.sh` and usage in `scripts/README.md` — wave · M · C-17 · contracts#220 (2026-12-21)
+- [x] **C-63** `scripts/rent-estimator.py`: ledger counts at ~5 s/ledger and rent stroops for configurable entry bytes, TTL windows and `GRACE_LEDGERS` using `Decimal` and integer arithmetic; unit and CLI tests in `scripts/test_rent_estimator.py` — wave · M · P8-06 · contracts#221 (2026-12-21)
+- [x] **C-64** `scripts/check-notice-credits.py`: case-insensitive check that `NOTICE` credits all 7 source projects and their license attributions; unit and CLI tests in `scripts/test_check_notice_credits.py` — wave · T · XC-08 · contracts#222 (2026-12-21)
+- [x] **C-65** `test/fuzz_escrow_pool.rs`: bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes, settlement orders and injected failed calls, asserting `token.balance(pact_contract) == sum(active_pact.cap)` after every operation and `0` when all pacts are terminal — wave · H · C-11, C-16 · ARCH §4.5 inv. 3 · contracts#191 (2026-12-20)
+- [x] **C-66** `test/fuzz_id_derivation.rs`: bolero properties for `nonce_from_key` and `pact_id` — arbitrary 0..512-byte idempotency keys and 32-byte condition hashes never panic, are deterministic and give distinct outputs (prefix and NUL-delimited keys included); `open` returns the documented id and a repeat open fails closed with `AlreadyExists` — wave · M · C-16 · ARCH §4 · contracts#195 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-67** `test/fuzz_verdict_sig.rs`: random 64-byte signatures and single-bit flips of `pact_id`, `condition_hash`, `envelope_hash`, `amount` and the signature (bits 0 and 511 included) are all rejected by `record_verdict`, the pact stays `Funded` with its escrow intact, and the untouched pair is still accepted — wave · H · C-16 · ARCH §4.4 · contracts#196 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-68** `test/fuzz_meter_sig.rs`: random signatures and single-bit mutations of a buyer-signed `UsageVoucher` (units, `pact_id`, signature; `units + 1` on a valid voucher; a foreign key; another pact's voucher) never settle `close_meter`; the pact stays `Funded`, and the untouched voucher still settles — wave · H · P7-01, C-16 · ARCH §4.4, ADR-010 · contracts#197 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-69** `test/fuzz_terminal_absorbing.rs`: after each of the five terminal paths (M2 settle, `Silence::Pay` settle, `close_meter`, Denied release, expired release), random sequences of `record_verdict`, `settle`, `close_meter`, `release`, `extend_pact_ttl` and ledger advances leave `get_pact` and every token balance identical — wave · M · C-16 · ARCH_ESSENTIALS §4 · contracts#198 · `test/fuzz-adversarial-harnesses` (2026-12-21)
 
 ## Phase 2 — Facilitator `pact` scheme (`accensa/x402-facilitator-stellar`)
 
@@ -180,15 +204,52 @@ Goal: an agent and a seller can complete M0 and M2 pacts with the SDK, MCP and C
 - [x] **K-20** `pactwright envelope`: load a verdict envelope from a reference, a URL or a file and report every check — wave · M · K-12 · kit#158 · `feat/cli-envelope` (2026-11-30)
 - [x] **K-21** `create-pactwright-seller`: scaffold a seller with one pact-protected route — core · M · K-15 · `feat/create-seller` (2026-11-30) · Installs from npm only once K-17 lands; until then `--kit` links a built checkout
 - [x] **K-22** Install the packages without npm: release tarballs on GitHub, and a scaffolder that depends on them by URL — core · M · K-21 · kit#185, release [`v0.1.0`](https://github.com/Pactwright/Pactwright-Kit/releases/tag/v0.1.0) (2026-11-30)
-- [ ] **K-17** Publish `@pactwright/*` 0.1.0 to npm — core · T · K-16 — reopened: not on npm
+- [~] **K-17** Publish the Kit packages to npm under `@pactwright-kit` — core · T · K-16 — reopened: the release workflow exists (kit#340), but none of the packages is on npm (checked 2026-12-23) and it fails until the `NPM_TOKEN` secret is set
 - [x] **K-23** Sellers answer non-delivery challenges: a delivery ledger, `challengeHandler`, and the verifier reading `pactwright.challenge_url` from the seller's account — core · M · V-07, ADR-020 · `feat/seller-challenge` (2026-12-03) · ADR-025 (Proposed); a 404 for an unknown pact is no verdict, never a DENY
 - [x] **K-24** `pactwright demo` and a hosted demo seller: one real testnet purchase, terms shown first, receipt verified — core · M · K-23, V-16 · `feat/demo-seller` (2026-12-03) · Sells a fortune for 0.01 USDC; condition `json.schema`, judged without a model
 - [x] **K-25** A facilitator that throws is answered, not crashed on: 402 for a rejected payment, 502 saying whether the buyer was charged — core · S · K-06 · `fix/facilitator-errors` (2026-12-03) · Found by the first live demo purchase (401 surfaced as a bare 500)
 - [x] **K-26** MCP `get_pact` and `dispute` wired, and the agent's verifier client fixed to speak the verifier's real protocol — core · M · K-13, V-07 · `feat/mcp-pact-and-dispute` (2026-12-03) · The old client could never get a verdict from the real verifier
 - [x] **K-27** `pactwright canary`: a scheduled, complete testnet pact (buy, receipt, evidence, verdict, sweep) reported to Studio's `/status` — core · M · K-24, K-26 · `feat/canary` (2026-12-03) · Runs every 6 h from `pactwright-evidence`; needs `FACILITATOR_API_KEY` on the demo seller to pass
-- [x] **K-28** `@pactwright/testing`: an in-memory network for testing sellers and agents, with the real verifier; the verifier ships as a library — core · M · K-26, K-27 · `feat/testing-kit` (2026-12-03)
-- [x] **K-29** `@pactwright/ai-tools`: the buyer tools for the Vercel AI SDK, LangChain.js and the OpenAI Agents SDK — core · M · K-26, K-28 · `feat/ai-tools` (2026-12-03)
+- [x] **K-28** `@pactwright-kit/testing`: an in-memory network for testing sellers and agents, with the real verifier; the verifier ships as a library — core · M · K-26, K-27 · `feat/testing-kit` (2026-12-03)
+- [x] **K-29** `@pactwright-kit/ai-tools`: the buyer tools for the Vercel AI SDK, LangChain.js and the OpenAI Agents SDK — core · M · K-26, K-28 · `feat/ai-tools` (2026-12-03)
 - [x] **K-30** An exact-refund settlement names its pact, so the facilitator can record it and Studio can show it — core · S · K-06 · ADR-026 (Studio) · `feat/exact-pact-record` (2026-12-03)
+- [x] **K-31** `@pactwright/cli` README command reference, exit codes and sync test (kit#273, 2026-12-16)
+- [x] **K-32** Structural NestJS guard and delivery interceptor without a NestJS runtime dependency (kit#236, 2026-12-16)
+- [x] **K-33** `pactwright deadlines` calculator converting durations to Stellar ledger deadlines with max-pact-ledgers and ordering checks (issue kit#263, 2026-12-18)
+- [x] **K-34** Seller startup-checks failure matrix across testnet and pubnet with pubnet guard and trustline checks (issue kit#251, 2026-12-18)
+- [x] **K-35** `agent`: pluggable `IdempotencyStore` with memory and atomic file-backed adapters, TTL cleanup and crash-recovery reload (kit#351, 2026-12-18)
+- [x] **K-36** `agent`: bounded retry with exponential backoff, jitter, `Retry-After`, `AbortSignal`/deadline and non-retryable 4xx guard (kit#351, 2026-12-18)
+- [x] **K-37** `pactwright budget-check` command reading XLM and USDC balances via injectable Horizon client with `--warn-usdc` (kit#351, 2026-12-18)
+- [x] **K-38** End-to-end CLI entrypoint argument parsing and fail-closed error test suite (kit#351, 2026-12-18)
+- [x] **K-40** `discovery-bazaar` pagination, malformed-entry filtering, and timeout hardening with edge tests (kit#290, 2026-12-18)
+- [x] **K-41** `pactwright keygen` CLI command emitting Stellar StrKey and raw 32-byte hex Ed25519 keypairs (kit#267, 2026-12-18)
+- [x] **K-42** `pactwright condition-validate <file>` CLI command validating verifier condition JSON and printing canonical `condition_hash` (kit#268, 2026-12-18)
+- [x] **K-43** `pactwright verifier-health` CLI command probing `GET /health` and checking `--max-error-rate` (kit#271, 2026-12-18)
+- [x] **K-44** `pactwright receipt-verify <file>`: offline certificate schema, leaf hash, and Merkle proof verifier with 256 KiB cap and `0`/`1`/`2` exit codes (kit#254, 2026-12-18)
+- [x] **K-45** `pactwright simulate-402 <url>`: read-only HTTP 402 paywall inspector validating `accepts[].extra.pactwright` v2 schema (kit#255, 2026-12-18)
+- [x] **K-46** `pactwright hash <nonce|pact-id|condition|delivery>`: CLI wrapper over `@pactwright-kit/core` canonical hashing with vector tests (kit#256, 2026-12-18)
+- [x] **K-47** `pactwright completions <bash|zsh|fish>`: dynamic shell completion generator for all registered CLI commands (kit#258, 2026-12-18)
+- [x] **K-48** `pactwright delivery-verify`: verify `X-Pactwright-Delivery` ed25519 signature over raw response body bytes (kit#262, 2026-12-18)
+- [x] **K-49** `pactwright sellers`: query Bazaar discovery and filter by mode, max amount, or verifier (kit#260, 2026-12-18)
+- [x] **K-50** `pactwright envelope <sha256>`: fetch `GET <VERIFIER_URL>/v1/envelopes/:sha256` with hash integrity check and `--json` output (kit#259, 2026-12-18)
+- [x] **K-51** `pactwright meter-inspect <file>`: verify UsageVoucher chains for signatures, monotonicity, cap compliance, and BigInt stroops totals (kit#257, 2026-12-18)
+- [x] **K-52** `pactwright amounts to-stroops|from-stroops`: exact USDC decimal <-> stroops conversion through `core/amounts.ts` — wave · T · K-04 (kit#264, 2026-12-18)
+- [x] **K-53** `pactwright config-check <file> --profile seller|verifier|agent`: offline `.env` validation (required keys, StrKeys, URLs, network consistency), values never printed — wave · M · K-04 (kit#261, 2026-12-18)
+- [x] **K-54** `pactwright pact-watch <id>`: bounded polling with a state-change log, NDJSON `--json`, fail-closed error budget — wave · M · K-12 (kit#265, 2026-12-18)
+- [x] **K-55** `pactwright dispute`: submit a `dispute-<n>` milestone to `POST /v1/verdicts`, invalid milestones and 4xx/5xx fail closed — wave · M · P7-05 (kit#266, 2026-12-18)
+- [x] **K-56** Exhaustive boundary and property tests for `core/amounts.ts`: seven-decimal precision, i64 and i128 bounds, rejected notations, round-trip normalization — wave · T · K-02 · ARCH §7 (kit#294, 2026-12-18)
+- [x] **K-57** `gate-policy` adapter: a declarative local Gate that auto-approves a pact within `autoApproveMaxUsdc`, to allowlisted sellers and modes, and otherwise defers to a fallback Gate or denies — wave · M · K-13 · FR-A4 (kit#291, 2026-12-18)
+- [x] **K-58** `pactwright_check_budget`: a read-only MCP tool returning the agent's USDC balance, spending-guardrail remainder and headroom, with all four K-19 hints; a missing trustline is reported, a failed read throws — wave · M · K-11, K-19 · FR-I2 (kit#284, 2026-12-18)
+- [x] **K-59** MCP tool conformance guard: every tool the server lists must state all four K-19 hints as explicit booleans, have a non-empty description, a `pactwright_*` snake_case name and an input schema that agrees with its zod schema — wave · T · K-19 · FR-I2 (kit#286, 2026-12-18)
+- [x] **K-60** Koa middleware adapter with structural Context/Next types and exact-body delivery signing (kit#233, 2026-12-16)
+- [x] **K-61** Runnable Next.js-style Fetch route example with 402 negotiation and signed delivery (kit#232, 2026-12-16)
+- [x] **K-62** Node.js built-in `http` adapter with buffered exact-body delivery signing (kit#235, 2026-12-16)
+- [x] **K-63** Cloudflare Workers Fetch handler adapter (kit#234, 2026-12-16)
+- [x] **K-64** `withPactwright` Next.js App Router wrapper over Web Request/Response with signed delivery (kit#231, 2026-12-16)
+- [x] **K-65** Pluggable delivery-receipt store with bounded LRU memory and file-backed adapters (kit#241, 2026-12-16)
+- [x] **K-66** Non-delivery challenge webhook handler with bearer/HMAC auth and stored receipt lookup (kit#240, 2026-12-16)
+- [x] **K-67** Runnable Hono seller example with 402, signed delivery, challenge and settle hook wiring (kit#238, 2026-12-16)
+- [x] **K-68** AWS Lambda API Gateway v2 adapter with base64-aware exact-body delivery signing (kit#237, 2026-12-16)
 
 ## Phase 4 — Verifier (`pactwright-kit/services/verifier`)
 
@@ -210,6 +271,42 @@ Goal: trustworthy, reproducible verdicts for one condition kind.
 - [x] **V-14** The verifier judges the pact on the chain, not the terms it is sent: condition hash and `pact_id` recomputed, escrow terms read with `get_pact`, delivery key bound to the seller account (ADR-019) — core · H · V-02, V-05 · ADR-019 (kit#176, 2026-11-08)
 - [x] **V-15** A non-delivery DENY needs an answer from the pact's own seller: no receipt and no trusted seller endpoint → no verdict, the `SELLER_WEBHOOK_URL` fallback removed (ADR-020, FR-V6) — core · H · V-07 · ADR-020 (kit#177, 2026-11-08)
 - [x] **V-16** Conditions decided without a model: `file.sha256`, `json.schema`, `http.ok` — core · M · V-04 · `feat/model-free-conditions` (2026-12-03) · Claim no more than the delivery receipt proves
+- [x] **V-17** Condition authoring guide `services/verifier/docs/CONDITIONS.md` with registry sync test (kit#230, 2026-12-16)
+- [x] **V-18** `/health` reports deployed commit, provider and model (kit#154, 2026-12-16)
+- [x] **V-27** `POST /v1/verdicts` body cap (`VERIFIER_MAX_BODY_BYTES`, 64 KiB default) and request IDs on responses and logs (kit#145, kit#144, 2026-12-16)
+- [x] **V-28** Startup config validation test matrix with pinned-model, retention and pubnet guards (kit#316, 2026-12-16)
+- [x] **V-29** Bounded latency histogram tracker per condition kind (kit#314, 2026-12-16)
+- [x] **V-30** Verifier OpenAPI 3.1 emitter, generated spec and conformance tests (kit#313, 2026-12-16)
+- [x] **V-31** Concurrent idempotency deduplication tests and in-flight verdict coalescing (kit#315, 2026-12-16)
+- [x] **V-32** Retry one 429 and one 5xx from the model provider inside the request deadline (kit#153, 2026-12-16)
+- [x] **V-33** Build the verifier Vercel bundle in CI and assert the unconfigured 503 names `VERIFIER_SECRET_KEY` (kit#151, 2026-12-16)
+- [x] **V-34** Build and boot the facilitator Vercel bundle in CI with throwaway keys (kit#150, 2026-12-16)
+- [x] **V-35** Manual `deploy-testnet.yml` workflow that builds, deploys and health-checks either hosted service from `main` (kit#148, 2026-12-16)
+- [x] **V-36** `json-schema-delivery` rule engine and 60-case labelled eval dataset with partial-array pro-rata scoring (kit#210, 2026-12-16)
+- [x] **V-37** `summarization-quality` rule engine with length, language, citation, coverage and redundancy checks (kit#221, 2026-12-16)
+- [x] **V-38** `security-audit-report` rule engine and 70-case labelled offline eval dataset (kit#220, 2026-12-16)
+- [x] **V-39** `api-sla-response` rule engine with content-type, payload and latency checks (kit#223, 2026-12-16)
+- [x] **V-40** `summarization-quality` labelled eval dataset with supporting rule and 78 offline cases (kit#222, 2026-12-16)
+- [x] **V-41** `media-asset-delivery` rule engine with magic-byte format checks and PNG/JPEG/WebP header dimensions (kit#217, 2026-12-16)
+- [x] **V-42** `media-asset-delivery` 55-case offline eval dataset and accuracy test (kit#218, 2026-12-16)
+- [x] **V-43** `code-review` edge-case tests for invalid readings, partial coverage, severity claims and minAmount terms (kit#228, 2026-12-16)
+- [x] **V-44** `json-schema-delivery` deterministic rule with partial record-array pro-rata scoring and tests (kit#209, 2026-12-16)
+- [x] **V-45** `data-extraction` rule with exact proportional partial payment above `minPartialRatio` (kit#211, 2026-12-16)
+- [x] **V-46** `data-extraction` 122-case labelled eval covering allow, partial, deny and refusal (kit#212, 2026-12-16)
+- [x] **V-47** `web-scrape-completeness` rule with URL coverage, block-page detection and pro-rata pay (kit#213, 2026-12-16)
+- [x] **V-48** `sql-analytics-result` rule engine with columns, row bounds, null ratios and freshness bounds (kit#215, 2026-12-16)
+- [x] **V-49** `sql-analytics-result` 56-case labelled eval dataset and accuracy test (kit#216, 2026-12-16)
+- [x] **V-50** `web-scrape-completeness` 60-case labelled eval with exact partial amounts (kit#214, 2026-12-16)
+- [x] **V-51** Unified `scripts/eval-summary.mjs` Markdown accuracy table with 50-case and 90% gates (kit#227, 2026-12-16)
+- [x] **V-52** `document-translation` edge-case tests and fail-closed reading validation (kit#229, 2026-12-16)
+- [x] **V-53** `GET /v1/conditions` discovery endpoint derived from the registered rule sets (kit#225, 2026-12-16)
+- [x] **V-54** Adversarial prompt-injection and malformed-reading test suite across all registered rules (kit#224, 2026-12-16)
+- [x] **V-55** Partial-delivery amount precision matrix across all registered rules with 1-stroop, fractional and large caps (issue kit#226, 2026-12-18)
+- [x] **V-56** `security-audit-report` rule unit tests for required sections, commit binding, critical issues and fail-closed inputs (issue kit#219, 2026-12-18)
+- [x] **V-57** Per-IP and per-`pact_id` sliding-window rate limiter middleware (`middleware/rate-limit.ts`) for `POST /v1/verdicts` with bounded memory eviction and `Retry-After` header (kit#305, 2026-12-18)
+- [x] **V-58** Anthropic Claude Messages API provider adapter (`models/providers/anthropic.ts`) with pinned model enforcement, explicit effort, structured output, zero sampling params, and refusal mapping (kit#296, 2026-12-18)
+- [x] **V-59** Outbound SSRF protection guard (`security/ssrf.ts`) with scheme, raw IPv4/IPv6 literal, IPv4-mapped IPv6, DNS resolution, and redirect validation (kit#304, 2026-12-18)
+- [x] **V-60** SQLite-backed `SqliteVerdictStore` (`store-sqlite.ts`) on built-in `node:sqlite` with unique `(pact_id, milestone)`, envelope lookup by `sha256`, fail-closed inputs and temp-file durability tests (issue kit#308, 2026-12-19)
 
 ## Phase 5 — Studio MVP (`pactwright-studio`)
 
@@ -346,6 +443,16 @@ Goal: every remaining source-project feature, and M1 if it becomes safe.
 - [x] **XC-22** `docs/GLOSSARY.md`: every term the docs, contract and event names use, in one alphabetised page, each entry linking to the section that specifies it so the glossary never becomes the authority — wave · M · — · #98 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
 - [x] **XC-23** `docs/RUNBOOK-local-network.md`: an empty machine to an opened and settled pact on a local network, on a test token the guide deploys itself, with every command and its real output recorded and the teardown at the end — wave · M · C-21 · #99 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
 - [x] **XC-24** `pactwright-testutils` crate docs: the module-level page a newcomer reads before `builder.rs`, and the crate's first doc examples, compiled by `cargo test --doc` (0 → 2) — wave · S · XC-20 · #100 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
+- [x] **XC-25** `docs/ERRORS.md`: every contract error code (1–15) mapped to its name, meaning and the entrypoints that return it, checked against the source with `grep`, and linked from the README — wave · T · C-02 · contracts#91 · `wave/contracts-issues-91-95-139-150` (2026-12-18)
+- [x] **XC-26** `scripts/check-adr-index.py`: validates every `docs/adr/ADR-*.md` has a unique number, a valid Status (Accepted, Superseded, Proposed, Deprecated), a matching `# ADR-<n>` heading, valid relative links and a superseding ADR reference when Superseded, with unit tests in `scripts/test_check_adr_index.py` — wave · T · contracts#215 · closes contracts#215 (2026-12-21)
+- [x] **XC-27** `scripts/audit-bundle.sh`: reproducible audit tar.gz (`--out <dir>`, `--allow-dirty`) with contract sources, `Cargo.lock`, `rust-toolchain.toml`, `vendor/wasm/SHA256SUMS`, audit docs, commit metadata and `SHA256SUMS`, plus `--verify <tarball>` integrity check — wave · M · P8-01 · contracts#216 · closes contracts#216 (2026-12-21)
+- [x] **XC-28** `scripts/bench-compare.py`: reads `budget.toml` `[tier_b]` and prints a deterministic Markdown comparison of the M2 happy, denied/release, silence-pay and metered close lifecycle totals (CPU, read/write bytes, fee stroops), with an optional `--extend-ttl` add-on; unit tests in `scripts/test_bench_compare.py` — wave · M · C-12 · contracts#217 · closes contracts#217 (2026-12-21)
+- [x] **XC-29** `scripts/check-no-unbounded-storage.py`: scans non-test `contracts/pact/src` for non-`Config` `.instance().set(` writes and `panic!(`/`unwrap()`/`expect(`, ignoring comments, literals and `#[cfg(test)]`, with unit tests in `scripts/test_check_no_unbounded_storage.py` — wave · M · ARCH §4 · contracts#218 · closes contracts#218 (2026-12-21)
+- [x] **XC-30** `fuzz/README.md` invariant-to-target map with local `cargo bolero` commands and crash-seed triage; `scripts/check_fuzz_docs.sh` fails when a documented target is missing from the test sources — wave · T · C-16 · contracts#207 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-31** `scripts/budget-diff.py`: compare measured metrics JSON against `budget.toml` ceilings, emit a Markdown table with baseline, measured, % delta and PASS/WARN/FAIL, and fail closed on over-ceiling or missing entrypoints, with tests in `scripts/test_budget_diff.py` — wave · M · C-12 · contracts#208 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-32** `scripts/fee-ratio-check.py`: read settle fee stroops from `budget.toml`, show USD cost at $0.10/$0.25/$0.50/$1.00 XLM scenarios with `Decimal`, and exit non-zero when settle exceeds 0.5% of $1.00 at `--xlm-usd`, with tests in `scripts/test_fee_ratio_check.py` — wave · M · C-12 · contracts#209 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-33** `scripts/check-wasm-size.sh`: check the WASM exists, starts with the WASM magic header and stays within a configurable byte ceiling (default 60 KiB), print size, ceiling and headroom in bytes and %, with failure-mode tests in `scripts/test_check_wasm_size.py` — wave · T · C-17 · contracts#210 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-34** `docs/HASHING_SPEC.md`: byte-level layout of every file in `test-vectors/` (concatenation order, endianness, `ScVal` tags, the `i128` `{ hi, lo }` encoding, domain prefixes and why `pactwright-receipt-v1` has no colon), linked from `test-vectors/README.md` and kept in sync by `contracts/pact/src/test/vectors_spec_sync.rs` — wave · M · C-03 · contracts#187 · `wave/pact-187-hashing-spec` (2026-12-20)
 
 ---
 
@@ -397,6 +504,8 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `chore/repo-audit-fixes` (site), kit `fix/roadmap-sync` | `K-31`–`K-38`, `K-40`–`K-68`; `V-17`–`V-18`, `V-27`–`V-60`; `C-46`–`C-69`; `XC-25`–`XC-34` added (107); `K-17` → `[~]`; Phase 1 45/45 → 69/69, Phase 3 27/30 → 64/67, Phase 4 15/16 → 51/52, X 21/24 → 31/34; total 188/219 → 295/326 (90%) | Mirrors the Kit and contracts tasks merged since 2026-12-16 that the master was missing, with the status each repo gives them. Kit had used K-23–K-31 twice; the later nine are now K-60–K-68, and the master's K-23–K-30 are unchanged. K-17 said done in Kit and todo here: the release workflow exists, but no package is on npm, so both say in progress. |
+| 2026-12-23 | `chore/repo-audit-fixes` | — (site docs) | The guides and package reference name the Kit packages by their current `@pactwright-kit/` scope. Progress unchanged. |
 | 2026-12-17 | contracts#242 (site) | `C-22`–`C-45` (24) and `XC-20`–`XC-24` (5) added `[x]`; Phase 1 21/21 → 45/45, X 19/16 → 24/21, total 159/190 → 188/219 (86%), `Last updated` 2026-12-05 → 2026-12-17 | Mirrors the 24 contract tasks and the 5 `XC-20`–`XC-24` tasks merged in `Pactwright-contracts` on 2026-12-16 and 2026-12-17 (#230–#243, including C-45 from #128 merged after this branch's first push) that the master was missing; the repo's own `XC-12` row and two stale counts landed in contracts#242. Rows copied verbatim from `Pactwright-contracts/ROADMAP.md`. `node scripts/check-roadmap-sync.mjs` on the four live `main` roadmaps: exit 0 — `✓ in sync: 219 master tasks, kit=74, contracts=69, studio=53 — no divergence` (was exit 1, 29 problems). Closes contracts#51. |
 | 2026-12-05 | contracts#24 | L-03 `[x]` | The three repos are submitted to Stellar Wave, as confirmed by the maintainer. The `drips-wave` GitHub App is installed on the org, and the repos have 76 (contracts), 103 (Kit) and 54 (studio) issues written, each above the 25 that L-03 asks for. Open now: 36, 26 and 15; XC-06 asks for at least 15 open per repo, which studio meets exactly. Phase 6 4 → 5/8 (63%); total 158 → **159/190 (84%)**. |
 | 2026-12-05 | contracts#126, Kit#207, studio#150 | P8-03 `[ ]` → `[~]`, P8-02 (status unchanged) | Audit finding H-02 (cross-deployment and cross-network replay) is fixed in code, which removes the code blocker on the pubnet deploy. **ADR-027**: `pact_id = sha256(xdr(contract) ‖ xdr(buyer) ‖ xdr(seller) ‖ nonce ‖ condition_hash)`, where `contract` is the `pact` contract (M2) or the USDC SAC (M0). Soroban contract addresses are derived from the network ID, and every attestation, voucher, delivery receipt and receipt leaf commits to `pact_id`, so none can be replayed on another network or instance. Contracts, Kit `hashing.ts` and Studio `lib/pact-id.ts` change together against the regenerated `pact_id.json` vectors. The pubnet deploy still waits on the independent audit, a testnet redeploy with the new WASM, and the pubnet inputs. Progress unchanged. |
