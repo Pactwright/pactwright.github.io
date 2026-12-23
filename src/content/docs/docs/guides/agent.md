@@ -11,12 +11,12 @@ The Kit isn't on npm yet. Until it is, depend on it from a clone of [Pactwright-
 
 ## With the SDK
 
-`@pactwright/agent` covers the whole purchase: **find → buy → await → certificate**.
+`@pactwright-kit/agent` covers the whole purchase: **find → buy → await → certificate**.
 
 ```ts
-import { createPactwright } from "@pactwright/agent";
-import { DiscoveryBazaar, GateManual, ReputationIdentity, VerifierWitness, WalletKeypair } from "@pactwright/adapters";
-import { Keypair, loadNetworkConfig } from "@pactwright/core";
+import { createPactwright } from "@pactwright-kit/agent";
+import { DiscoveryBazaar, GateManual, ReputationIdentity, VerifierWitness, WalletKeypair } from "@pactwright-kit/adapters";
+import { Keypair, loadNetworkConfig } from "@pactwright-kit/core";
 
 const wallet = new WalletKeypair(Keypair.fromSecret(process.env.AGENT_SECRET_KEY!));
 
@@ -67,7 +67,7 @@ Agent accounts can be created with **sponsored reserves**, so the agent needs on
 
 ## As MCP tools
 
-`@pactwright/mcp` exposes the same flow as tools an LLM agent can call:
+`@pactwright-kit/mcp` exposes the same flow as tools an LLM agent can call:
 
 | Tool | Does |
 |---|---|
@@ -81,4 +81,4 @@ Metered sessions run in the SDK, not through MCP.
 
 ## From the command line
 
-`@pactwright/cli` provides `pactwright agent-create` (a sponsored agent account), `pactwright agent-topup`, `pactwright pact` (inspect a pact) and `pactwright verify` (check a certificate).
+`@pactwright-kit/cli` provides `pactwright agent-create` (a sponsored agent account), `pactwright agent-topup`, `pactwright pact` (inspect a pact) and `pactwright verify` (check a certificate).

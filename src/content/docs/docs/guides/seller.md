@@ -1,9 +1,9 @@
 ---
 title: Sell behind a pact
-description: Protect an x402 route with @pactwright/seller, in Express or Hono.
+description: Protect an x402 route with @pactwright-kit/seller, in Express or Hono.
 ---
 
-`@pactwright/seller` turns an HTTP route into one an agent can buy under a pact. One middleware call answers `402` with your terms, has the facilitator verify and settle the payment before your handler runs, and signs a delivery receipt over exactly what you return.
+`@pactwright-kit/seller` turns an HTTP route into one an agent can buy under a pact. One middleware call answers `402` with your terms, has the facilitator verify and settle the payment before your handler runs, and signs a delivery receipt over exactly what you return.
 
 :::note
 The Kit isn't on npm yet. Until it is, depend on it from a clone of [Pactwright-Kit](https://github.com/Pactwright/Pactwright-Kit). The full example below is [`examples/seller-express`](https://github.com/Pactwright/Pactwright-Kit/tree/main/examples/seller-express).
@@ -51,7 +51,7 @@ If you rotate the delivery key, publish the new one before you start signing wit
 
 ```ts
 import express from "express";
-import { pact, resolveSellerConfig } from "@pactwright/seller";
+import { pact, resolveSellerConfig } from "@pactwright-kit/seller";
 
 const config = resolveSellerConfig();
 const app = express();

@@ -3,7 +3,7 @@ title: Become a launch seller
 description: Put one route behind a pact on testnet, settle a first purchase, and get listed as one of Pactwright's first independent sellers.
 ---
 
-Pactwright needs its first three sellers from outside the core team. A launch seller runs one paid API route on Stellar testnet behind `@pactwright/seller`. When an AI agent buys from that route and the result doesn't meet the agreed condition, the agent gets its money back automatically.
+Pactwright needs its first three sellers from outside the core team. A launch seller runs one paid API route on Stellar testnet behind `@pactwright-kit/seller`. When an AI agent buys from that route and the result doesn't meet the agreed condition, the agent gets its money back automatically.
 
 This page takes you from nothing to a listed route. Budget about an hour.
 

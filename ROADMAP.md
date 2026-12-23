@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-23 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
 | Overall progress | **188 / 219 tasks (86%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
@@ -397,6 +397,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `chore/repo-audit-fixes` | — (site docs) | The guides and package reference name the Kit packages by their current `@pactwright-kit/` scope. Progress unchanged. |
 | 2026-12-17 | contracts#242 (site) | `C-22`–`C-45` (24) and `XC-20`–`XC-24` (5) added `[x]`; Phase 1 21/21 → 45/45, X 19/16 → 24/21, total 159/190 → 188/219 (86%), `Last updated` 2026-12-05 → 2026-12-17 | Mirrors the 24 contract tasks and the 5 `XC-20`–`XC-24` tasks merged in `Pactwright-contracts` on 2026-12-16 and 2026-12-17 (#230–#243, including C-45 from #128 merged after this branch's first push) that the master was missing; the repo's own `XC-12` row and two stale counts landed in contracts#242. Rows copied verbatim from `Pactwright-contracts/ROADMAP.md`. `node scripts/check-roadmap-sync.mjs` on the four live `main` roadmaps: exit 0 — `✓ in sync: 219 master tasks, kit=74, contracts=69, studio=53 — no divergence` (was exit 1, 29 problems). Closes contracts#51. |
 | 2026-12-05 | contracts#24 | L-03 `[x]` | The three repos are submitted to Stellar Wave, as confirmed by the maintainer. The `drips-wave` GitHub App is installed on the org, and the repos have 76 (contracts), 103 (Kit) and 54 (studio) issues written, each above the 25 that L-03 asks for. Open now: 36, 26 and 15; XC-06 asks for at least 15 open per repo, which studio meets exactly. Phase 6 4 → 5/8 (63%); total 158 → **159/190 (84%)**. |
 | 2026-12-05 | contracts#126, Kit#207, studio#150 | P8-03 `[ ]` → `[~]`, P8-02 (status unchanged) | Audit finding H-02 (cross-deployment and cross-network replay) is fixed in code, which removes the code blocker on the pubnet deploy. **ADR-027**: `pact_id = sha256(xdr(contract) ‖ xdr(buyer) ‖ xdr(seller) ‖ nonce ‖ condition_hash)`, where `contract` is the `pact` contract (M2) or the USDC SAC (M0). Soroban contract addresses are derived from the network ID, and every attestation, voucher, delivery receipt and receipt leaf commits to `pact_id`, so none can be replayed on another network or instance. Contracts, Kit `hashing.ts` and Studio `lib/pact-id.ts` change together against the regenerated `pact_id.json` vectors. The pubnet deploy still waits on the independent audit, a testnet redeploy with the new WASM, and the pubnet inputs. Progress unchanged. |
