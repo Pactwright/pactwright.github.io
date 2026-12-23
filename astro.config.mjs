@@ -13,7 +13,7 @@ export default defineConfig({
       favicon: "/favicon.svg",
       social: [
         { icon: "github", label: "Pactwright on GitHub", href: "https://github.com/Pactwright" },
-        { icon: "discord", label: "Pactwright on Discord", href: "https://discord.gg/4WFU6fwPe" },
+        { icon: "discord", label: "Pactwright on Discord", href: "https://discord.com/invite/CpgrrhPeC" },
         { icon: "telegram", label: "Pactwright on Telegram", href: "https://t.me/Pactwright" },
       ],
       editLink: { baseUrl: "https://github.com/Pactwright/pactwright.github.io/edit/main/" },

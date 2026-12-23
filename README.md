@@ -86,7 +86,7 @@ pnpm check-links    # after a build: every internal link and #anchor must resolv
 
 ## Community
 
-- Discord: [discord.gg/4WFU6fwPe](https://discord.gg/4WFU6fwPe)
+- Discord: [discord.com/invite/CpgrrhPeC](https://discord.com/invite/CpgrrhPeC)
 - Telegram: [t.me/Pactwright](https://t.me/Pactwright)
 
 Content bugs and broken links are welcome as
