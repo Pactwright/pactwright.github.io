@@ -8,7 +8,7 @@
 |---|---|
 | Last updated | 2026-12-23 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **295 / 326 tasks (90%)** |
+| Overall progress | **345 / 376 tasks (92%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -21,17 +21,17 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | Phase | Scope | Release | Tasks | Done | % |
 |---|---|---|---|---|---|
 | 0 | Foundations | — | 14 | 11 | 79% |
-| 1 | Contracts MVP | MVP | 69 | 69 | 100% |
+| 1 | Contracts MVP | MVP | 103 | 103 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
-| 3 | Kit (SDK, MCP, CLI) | MVP | 67 | 64 | 96% |
-| 4 | Verifier | MVP | 52 | 51 | 98% |
+| 3 | Kit (SDK, MCP, CLI) | MVP | 71 | 68 | 96% |
+| 4 | Verifier | MVP | 55 | 54 | 98% |
 | 5 | Studio MVP | MVP | 32 | 28 | 88% |
 | 6 | MVP launch on testnet | MVP | 8 | 5 | 63% |
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 23 | 19 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
-| X | Cross-cutting (docs, security, ops) | all | 34 | 31 | 91% |
-| **Total** | | | **326** | **295** | **90%** |
+| X | Cross-cutting (docs, security, ops) | all | 43 | 40 | 93% |
+| **Total** | | | **376** | **345** | **92%** |
 
 ---
 
@@ -165,6 +165,40 @@ Goal: the `pact` escrow contract on testnet, fully tested and cost-bounded.
 - [x] **C-67** `test/fuzz_verdict_sig.rs`: random 64-byte signatures and single-bit flips of `pact_id`, `condition_hash`, `envelope_hash`, `amount` and the signature (bits 0 and 511 included) are all rejected by `record_verdict`, the pact stays `Funded` with its escrow intact, and the untouched pair is still accepted — wave · H · C-16 · ARCH §4.4 · contracts#196 · `test/fuzz-adversarial-harnesses` (2026-12-21)
 - [x] **C-68** `test/fuzz_meter_sig.rs`: random signatures and single-bit mutations of a buyer-signed `UsageVoucher` (units, `pact_id`, signature; `units + 1` on a valid voucher; a foreign key; another pact's voucher) never settle `close_meter`; the pact stays `Funded`, and the untouched voucher still settles — wave · H · P7-01, C-16 · ARCH §4.4, ADR-010 · contracts#197 · `test/fuzz-adversarial-harnesses` (2026-12-21)
 - [x] **C-69** `test/fuzz_terminal_absorbing.rs`: after each of the five terminal paths (M2 settle, `Silence::Pay` settle, `close_meter`, Denied release, expired release), random sequences of `record_verdict`, `settle`, `close_meter`, `release`, `extend_pact_ttl` and ledger advances leave `get_pact` and every token balance identical — wave · M · C-16 · ARCH_ESSENTIALS §4 · contracts#198 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-73** `pact-sign condition-hash (--file <path> | --stdin)`: canonical-JSON SHA-256 matching `test-vectors/condition_hash.json` (sorted object keys, array order kept, no whitespace, UTF-8 strings), invariant to key order and whitespace, with fail-closed negative tests in `tests/condition_hash.rs` — wave · M · C-21 · contracts#159 (2026-12-21)
+- [x] **C-74** `tests/cli_contract.rs`: golden CLI contract tests for `--help`, `--version`/`-V`, per-command usage lines, unknown flag rejection, no-argument usage, exact signing and condition-hash stdout, and fail-closed invalid inputs — wave · T · C-21 · contracts#162 (2026-12-21)
+- [x] **C-75** `pact-sign verify-envelope-hash --file <envelope.json> --expected <64-hex>`: checks the SHA-256 of the canonical verdict-v1 envelope JSON (keys sorted, whitespace ignored), with case-insensitive 64-hex `--expected`, `--print-only`, and tests in `tests/envelope_hash.rs` — wave · M · C-21 · contracts#164 (2026-12-21)
+- [x] **C-76** `pact-sign diff-vectors <dir_a> <dir_b>`: field-level drift between two test-vector directories (files by name, cases by name/id, order-independent JSON comparison, extra files flagged), exit 0 identical / 2 any drift, with tests in `tests/diff_vectors.rs` — wave · M · C-21 · contracts#165 (2026-12-21)
+- [x] **C-77** `tools/pact-sign`: `build-merkle --leaves <file>` builds sorted-pair SHA-256 roots and inclusion proofs as JSON, with the 1000-leaf cap, JSON-array or line input, deterministic duplicates and round-trip tests against `verify-merkle` for 1, 2, 3, 4, 7 and 16 leaves — wave · M · C-21 · contracts#167 · `wave/contracts-issues-167-170` (2026-12-21)
+- [x] **C-78** `test/vectors_nonce_edge.rs`: pin unsigned big-endian nonce derivation for empty, space, 1 KiB, multi-byte UTF-8 (`é`, CJK, emoji) and high-bit-set MSB keys; document the edge cases in `test-vectors/README.md` — wave · T · C-03 · contracts#168 · `wave/contracts-issues-167-170` (2026-12-21)
+- [x] **C-79** `test/vectors_pact_id_addresses.rs`: `G→G`, `C→G`, `G→C` and `C→C` buyer/seller parity with nonce 0 and `u64::MAX`, order sensitivity, exact XDR byte lengths and all-zero vs all-`0xff` condition hashes — wave · M · C-03 · contracts#169 · `wave/contracts-issues-167-170` (2026-12-21)
+- [x] **C-80** `test/vectors_verdict_edge.rs`: deterministic `VerdictAttestation` digests and ed25519 verification for `Allow(0)`, `Allow(1)`, `Allow(i64::MAX + 1)` (plus above `u64::MAX`), `Deny(0)`, distinct Allow/Deny digests and all-zero vs all-`0xff` envelope hashes — wave · M · C-03 · contracts#170 · `wave/contracts-issues-167-170` (2026-12-21)
+- [x] **C-81** `pact-sign compute-pact-id`: prints the `nonce` (from `--idempotency-key` or `--nonce`), `condition_hash` and `pact_id`, with `--json` adding the XDR inputs and preimage; `G...`/`C...` StrKeys validated with clear errors, checked against `test-vectors/nonce.json` and `test-vectors/pact_id.json` — wave · M · C-21 · closes contracts#151 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
+- [x] **C-82** `pact-sign compute-receipt-leaf`: the `pactwright-receipt-v1` leaf for all four terminal transitions (`paid`, `settled`, `released`, `refunded`, or codes 1-4) from flags or `--input` JSON, with non-negative `i128` stroop amounts and an optional 32-byte `envelope_hash` that defaults to 32 zero bytes, checked against `test-vectors/receipt_leaf.json` — wave · M · C-21 · closes contracts#153 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
+- [x] **C-83** `pact-sign decode-xdr --type verdict|usage|open-params`: decodes base64 (padded or not, standard or URL-safe) or hex (with or without `0x`) ScVal XDR into JSON with field names, hex hashes and decimal stroop strings; truncated, trailing or corrupt bytes exit 1 — wave · M · C-21 · closes contracts#156 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
+- [x] **C-84** `pact-sign batch-verify --kind verdict|usage --input <file|->`: streams NDJSON records of signed attestations or vouchers line by line, skips blank lines, records each bad line by number without stopping, and prints a JSON summary (`total`, `valid`, `invalid`, `failures`), exiting non-zero when any record is invalid — wave · M · C-21 · closes contracts#158 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
+- [x] **C-85** `test/vectors_domain_separation.rs`: pairwise digest inequality across all five hash domains (the four §5 prefixes plus unseparated `sha256`) for identical payload bytes, verbatim §5 prefix strings, trailing-colon presence and altered-domain negative tests — wave · T · C-03 · contracts#175 · `test/vector-integrity-175-178` (2026-12-21)
+- [x] **C-86** `test/vectors_schema.rs`: strict JSON schema validation of every `test-vectors/*.json` file (required fields, lowercase 64-char hashes, 128-char ed25519 signatures, zero-padded length, duplicate case names) with negative tests and no new dependency — wave · M · C-03 · contracts#176 · `test/vector-integrity-175-178` (2026-12-21)
+- [x] **C-87** `scripts/check_vectors_deterministic.sh`: runs `scripts/gen_vectors.sh` twice, compares both runs and the committed vectors byte-for-byte with a unified diff on drift, restores the working tree, and is documented in `test-vectors/README.md` — wave · M · C-03 · contracts#177 · `test/vector-integrity-175-178` (2026-12-21)
+- [x] **C-88** `test/vectors_condition_canon.rs`: canonical-JSON parity cases for `condition_hash` (nested objects, arrays of objects, booleans, nulls, numbers, escaped quotes/backslashes, empty object vs array, Unicode key order) checked against `test-vectors/condition_hash.json` with negative tests — wave · M · C-03 · contracts#178 · `test/vector-integrity-175-178` (2026-12-21)
+- [x] **C-89** `test/vectors_merkle_max_batch.rs`: a deterministic 1,000-leaf sorted-pair Merkle tree with depth-10 proofs for leaves 0, 499 and 999 verified against the vendored `receipt_anchor.wasm`, plus tamper, proof-swap, truncation and foreign-root negatives — wave · M · C-11, C-14 · contracts#179 (2026-12-21)
+- [x] **C-90** `test/vectors_ed25519_edge.rs`: `record_verdict` and `close_meter` reject all-zero, all-`0xff`, non-canonical `S + L` signatures and all-zero/identity public keys, leave state and funds unchanged, and emit no events — wave · H · C-05, P7-01, C-11 · contracts#180 (2026-12-21)
+- [x] **C-91** `scripts/test_release_assets.sh`: runs `release-assets.sh` in a stubbed sandbox and checks the WASM magic and size, checksum file, `NOTES.md` manifest hashes, bindings archive and every `test-vectors/*.json` in `test-vectors.tgz`, with negative cases — wave · M · C-18 · contracts#185 (2026-12-21)
+- [x] **C-92** `test/vectors_payload_limits.rs`: hashes 1 B, 1 KiB, 16 KiB and 64 KiB delivery bodies, pins SHA-256 block boundaries (55, 56, 64 bytes), verifies delivery signatures and records CPU/memory budget ceilings — wave · M · C-03, C-12 · contracts#186 (2026-12-21)
+- [x] **C-93** `test/fuzz_state_machine.rs`: bolero stateful random action-sequence harness (1–20 operations across `open`, `record_verdict`, `settle`, `close_meter`, `release`, `extend_pact_ttl`, `set_verifier` and ledger advances) with a shadow model asserting all 8 invariants after every step, inert terminal repeats and fail-closed invalid inputs — wave · H · C-16, C-11 · ARCH §4.5 · contracts#188 · `wave/fuzz-hashing-issues-187-190` (2026-12-21)
+- [x] **C-94** `test/fuzz_conservation.rs`: bolero property test for M2 escrow fund conservation across arbitrary caps, verdict amounts, verdicts and silence policies, asserting `buyer_delta + seller_delta + contract_delta == 0` after every terminal transition, invalid amounts fail closed, and edges `cap = 1` / `cap = 1_000_000_000_000_000` — wave · H · C-16 · ARCH §4.5 inv. 2 · contracts#189 · `wave/fuzz-hashing-issues-187-190` (2026-12-21)
+- [x] **C-95** `test/fuzz_deadlines.rs`: bolero property tests for two-deadline transitions against an independent specification oracle over arbitrary valid/invalid deadline pairs and ledger jumps, including zero-delta jumps at both deadlines and fail-closed negative cases — wave · H · C-16, C-10 · ARCH §4.5 inv. 7 · contracts#190 · `wave/fuzz-hashing-issues-187-190` (2026-12-21)
+- [x] **C-96** `test/fuzz_receipt_leaf.rs`: bolero property test that every `receipt_leaf` field changes the leaf, across all four transitions, with invalid transitions failing closed — wave · M · C-16 · contracts#199 · `wave/fuzz-199-202` (2026-12-21)
+- [x] **C-97** `test/fuzz_event_cardinality.rs`: exactly one event per successful transition and none for reads, TTL bumps and rejected calls — wave · M · C-16 · contracts#200 · `wave/fuzz-199-202` (2026-12-21)
+- [x] **C-98** `test/fuzz_storage_bounds.rs`: instance storage stays at one entry and `open` cost stays flat across 50 pacts — wave · M · C-16 · contracts#201 · `wave/fuzz-199-202` (2026-12-21)
+- [x] **C-99** `scripts/seed_fuzz_corpus.sh`: deterministic boundary seed corpus in `fuzz/corpus/`, replayed by the fuzz tests, with a `--check` mode — wave · M · C-16 · contracts#202 · `wave/fuzz-199-202` (2026-12-21)
+- [x] **C-100** `test/fuzz_anchor_wasm.rs`: Bolero properties over 1..32 random leaves anchor the sorted-pair root on the vendored `ReceiptAnchor` WASM, verify every leaf and random indices, and reject tampered leaves/proofs; `period_start == period_end` and invalid proofs fail closed — wave · H · C-16, C-27 · contracts#203 (2026-12-21)
+- [x] **C-101** `tools/pact-sign/tests/fuzz_parse.rs`: random byte slices, truncated JSON, oversized integers, invalid/odd-length hex and deeply nested JSON never panic and always exit with a clean usage/verify code — wave · M · C-53 · contracts#204 (2026-12-21)
+- [x] **C-102** `test/fuzz_reopen_replay.rs`: Bolero properties drive pacts to `Funded`, `Allowed`, `Denied`, `Settled` and `Released`, assert duplicate `open` fails with `AlreadyExists` without moving funds, including after `settle_deadline`, and a nonce+1 opens a fresh pact — wave · M · C-04 · contracts#205 (2026-12-21)
+- [x] **C-103** `test/fuzz_auth_matrix.rs`: Bolero properties pick a random caller from buyer/seller/admin/stranger and invoke `settle`, `close_meter`, `release`, `set_verifier` and `extend_pact_ttl` with explicit auth, asserting seller-only, admin-only and permissionless rules, plus stranger release on expiry and buyer settle refusal — wave · H · C-39 · contracts#206 (2026-12-21)
+- [x] **C-104** `test/fuzz_merkle.rs`: bolero properties generating 1..=64 32-byte leaves, computing the sorted-pair SHA-256 root and proofs, verifying every leaf, and asserting a random bit flip in the leaf, root or proof sibling (plus truncated/extended proofs) fails closed; 1-leaf and identical 2-leaf edge cases and non-power-of-two trees are cross-checked against the vendored `ReceiptAnchor` — wave · H · C-16, C-14 · ARCH §4.3, ADR-005 · contracts#192 (2026-12-23)
+- [x] **C-105** `test/fuzz_meter_math.rs`: bolero properties fuzzing `(cap, unit_price, units)`: invalid non-positive inputs fail closed at `open`, `close_meter` never panics on `i128` multiplication overflow and any successful close strictly conserves `cap`; edge cases `unit_price = i128::MAX / 2, units = 3` and `unit_price = 1, units = u32::MAX` fail closed — wave · H · C-16, P7-01 · ARCH §4.4, ADR-010 · contracts#193 (2026-12-23)
+- [x] **C-106** `test/fuzz_verifier_rotation.rs`: bolero properties interleaving `open`, `set_verifier` and `record_verdict` across a pool of 4 deterministic Ed25519 keys, asserting `record_verdict` succeeds iff the signing key matches the pact's snapshotted verifier and timing/amount checks pass; covers `V1 → V2 → V1` snapshot isolation and unauthorized `set_verifier` negatives — wave · H · C-16 · ARCH §4.5 inv. 6, ADR-014 · contracts#194 (2026-12-23)
 
 ## Phase 2 — Facilitator `pact` scheme (`accensa/x402-facilitator-stellar`)
 
@@ -250,6 +284,10 @@ Goal: an agent and a seller can complete M0 and M2 pacts with the SDK, MCP and C
 - [x] **K-66** Non-delivery challenge webhook handler with bearer/HMAC auth and stored receipt lookup (kit#240, 2026-12-16)
 - [x] **K-67** Runnable Hono seller example with 402, signed delivery, challenge and settle hook wiring (kit#238, 2026-12-16)
 - [x] **K-68** AWS Lambda API Gateway v2 adapter with base64-aware exact-body delivery signing (kit#237, 2026-12-16)
+- [x] **K-92** `pactwright doctor` CLI command checking network config, Soroban RPC `getHealth`, Verifier `/health`, and optional account USDC trustline readiness with `--json` output and fail-closed tests (kit#253, 2026-12-18)
+- [x] **K-93** Seller incoming verifier verdict webhook HMAC-SHA256 signature and 300s replay-window verification middleware with constant-time comparison (kit#252, 2026-12-18)
+- [x] **K-94** Seller `deliveryKey` Stellar `ManageData` (`pactwright.delivery_key`) publisher helper and offline XDR tests (kit#250, 2026-12-18)
+- [x] **K-95** `examples/seller-multi-mode` Express reference server showcasing M0 (seller-cooperative, receipt-only below `verify.minAmount`), M2 (escrowed), and Metered (escrowed) routes in one app (kit#249, 2026-12-18)
 
 ## Phase 4 — Verifier (`pactwright-kit/services/verifier`)
 
@@ -307,6 +345,9 @@ Goal: trustworthy, reproducible verdicts for one condition kind.
 - [x] **V-58** Anthropic Claude Messages API provider adapter (`models/providers/anthropic.ts`) with pinned model enforcement, explicit effort, structured output, zero sampling params, and refusal mapping (kit#296, 2026-12-18)
 - [x] **V-59** Outbound SSRF protection guard (`security/ssrf.ts`) with scheme, raw IPv4/IPv6 literal, IPv4-mapped IPv6, DNS resolution, and redirect validation (kit#304, 2026-12-18)
 - [x] **V-60** SQLite-backed `SqliteVerdictStore` (`store-sqlite.ts`) on built-in `node:sqlite` with unique `(pact_id, milestone)`, envelope lookup by `sha256`, fail-closed inputs and temp-file durability tests (issue kit#308, 2026-12-19)
+- [x] **V-72** Structured NDJSON verifier logger (`services/verifier/src/logging/logger.ts`) with recursive secret scrubbing, circular-safe handling and fail-closed tests (issue kit#306, 2026-12-20)
+- [x] **V-73** Local Ollama / OpenAI-compatible provider adapter (`services/verifier/src/models/providers/local.ts`) that refuses production and non-loopback URLs unless `allowRemote` is set, with fail-closed JSON parsing and tests (issue kit#299, 2026-12-20)
+- [x] **V-74** Deadline-aware LLM budget guard (`deadline-guard.ts`) computing `(verdictDeadline - currentLedger) * 5` seconds, rejecting expired pacts before any model call and capping the adapter `AbortSignal` timeout to the remaining headroom (issue kit#307, 2026-12-19)
 
 ## Phase 5 — Studio MVP (`pactwright-studio`)
 
@@ -453,6 +494,15 @@ Goal: every remaining source-project feature, and M1 if it becomes safe.
 - [x] **XC-32** `scripts/fee-ratio-check.py`: read settle fee stroops from `budget.toml`, show USD cost at $0.10/$0.25/$0.50/$1.00 XLM scenarios with `Decimal`, and exit non-zero when settle exceeds 0.5% of $1.00 at `--xlm-usd`, with tests in `scripts/test_fee_ratio_check.py` — wave · M · C-12 · contracts#209 · `feat/scripts-tooling-207-210` (2026-12-21)
 - [x] **XC-33** `scripts/check-wasm-size.sh`: check the WASM exists, starts with the WASM magic header and stays within a configurable byte ceiling (default 60 KiB), print size, ceiling and headroom in bytes and %, with failure-mode tests in `scripts/test_check_wasm_size.py` — wave · T · C-17 · contracts#210 · `feat/scripts-tooling-207-210` (2026-12-21)
 - [x] **XC-34** `docs/HASHING_SPEC.md`: byte-level layout of every file in `test-vectors/` (concatenation order, endianness, `ScVal` tags, the `i128` `{ hi, lo }` encoding, domain prefixes and why `pactwright-receipt-v1` has no colon), linked from `test-vectors/README.md` and kept in sync by `contracts/pact/src/test/vectors_spec_sync.rs` — wave · M · C-03 · contracts#187 · `wave/pact-187-hashing-spec` (2026-12-20)
+- [x] **XC-35** `scripts/check-changelog-entry.py`: Keep-a-Changelog validator for `[Unreleased]` and `[X.Y.Z] - YYYY-MM-DD` headings (including pre-release tags) rejecting duplicates and invalid dates, with unit tests in `scripts/test_check_changelog_entry.py` — wave · T · XC-10 · contracts#227 · `fix/issue-227-check-changelog-entry` (2026-12-21)
+- [x] **XC-36** `scripts/inspect-config.sh`: read-only `get_config` inspector for `--network testnet|pubnet` with `--check-env` drift detection against `deployments/<net>.env` and offline `--dry-run`, with stubbed unit tests — wave · M · C-17 · contracts#211 · `feat-scrscripts` (2026-12-21)
+- [x] **XC-37** `scripts/verify-deployments-env.py`: validate `deployments/*.env` StrKeys, 64-hex hashes and placeholders against `DEPLOYMENTS.md`, with unit tests — wave · M · C-17 · contracts#212 · `feat-scrscripts` (2026-12-21)
+- [x] **XC-38** `scripts/export-abi-summary.py`: deterministic Markdown entrypoint table from `#[contractimpl]` in `lib.rs`, with `--check <file>` drift mode and unit tests — wave · M · C-02 · contracts#213 · `feat-scrscripts` (2026-12-21)
+- [x] **XC-39** `scripts/check-error-codes.py`: fail-closed checker for sequential unique `errors.rs` codes and `docs/ERRORS.md` parity, with unit tests — wave · T · C-02 · contracts#214 · `feat-scrscripts` (2026-12-21)
+- [x] **XC-40** `scripts/check-budget-toml-schema.py` + `scripts/test_check_budget_toml_schema.py`: validate every budgeted public entrypoint in `contracts/pact/src/lib.rs` has a `budget.toml` `[tier_b]` entry with positive integer limits, and reject unknown keys — wave · T · C-12 · contracts#223 · `feat-scripts` (2026-12-21)
+- [x] **XC-41** `scripts/README.md` + `scripts/check_scripts_readme.sh` (+ `scripts/test-check-scripts-readme.sh`): index every script with purpose, env vars and network side effects; the check fails when a `.sh`/`.py` script is missing — wave · T · — · contracts#224 · `feat-scripts` (2026-12-21)
+- [x] **XC-42** `scripts/verify-network-upgrade-runbook.sh` (+ `scripts/test-verify-network-upgrade-runbook.sh`): offline pre-upgrade checks for the Rust toolchain, `wasm32v1-none` target, frozen `Cargo.lock` build and vendor WASM hashes, with an automated/manual checklist — wave · M · XC-04 · contracts#225 · `feat-scripts` (2026-12-21)
+- [x] **XC-43** `scripts/parse-soroban-events.py` + `scripts/test_parse_soroban_events.py`: decode local RPC `getEvents` JSON into a chronological ledger/contract/event/tx table with recorded fixtures — wave · M · C-19 · contracts#226 · `feat-scripts` (2026-12-21)
 
 ---
 
@@ -504,6 +554,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `docs/roadmap-sync-prs` | `C-73`–`C-106`; `XC-35`–`XC-43`; `K-92`–`K-95`; `V-72`–`V-74` added (50) | Mirrors the tasks merged today: contracts#246, #285, #289–#292, #296–#301 and #308, and kit#346, #356, #359 and #360. Total 295/326 → 345/376 (92%). |
 | 2026-12-23 | `docs/discord-link` | — (docs) | Replaced the old Discord invite with `https://discord.com/invite/CpgrrhPeC` everywhere it appears. Progress unchanged. |
 | 2026-12-23 | `chore/repo-audit-fixes` (site), kit `fix/roadmap-sync` | `K-31`–`K-38`, `K-40`–`K-68`; `V-17`–`V-18`, `V-27`–`V-60`; `C-46`–`C-69`; `XC-25`–`XC-34` added (107); `K-17` → `[~]`; Phase 1 45/45 → 69/69, Phase 3 27/30 → 64/67, Phase 4 15/16 → 51/52, X 21/24 → 31/34; total 188/219 → 295/326 (90%) | Mirrors the Kit and contracts tasks merged since 2026-12-16 that the master was missing, with the status each repo gives them. Kit had used K-23–K-31 twice; the later nine are now K-60–K-68, and the master's K-23–K-30 are unchanged. K-17 said done in Kit and todo here: the release workflow exists, but no package is on npm, so both say in progress. |
 | 2026-12-23 | `chore/repo-audit-fixes` | — (site docs) | The guides and package reference name the Kit packages by their current `@pactwright-kit/` scope. Progress unchanged. |
