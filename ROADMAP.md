@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-29 |
 | Design baseline | PRD v0.2 · ARCHITECTURE v0.2 |
-| Overall progress | **346 / 377 tasks (92%)** |
+| Overall progress | **350 / 381 tasks (92%)** |
 | Current phase | Phase 6 — MVP launch on testnet |
 
 Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
@@ -24,14 +24,14 @@ Companion docs: [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 | 1 | Contracts MVP | MVP | 103 | 103 | 100% |
 | 2 | Facilitator `pact` scheme | MVP | 8 | 8 | 100% |
 | 3 | Kit (SDK, MCP, CLI) | MVP | 71 | 68 | 96% |
-| 4 | Verifier | MVP | 55 | 54 | 98% |
-| 5 | Studio MVP | MVP | 32 | 28 | 88% |
+| 4 | Verifier | MVP | 56 | 55 | 98% |
+| 5 | Studio MVP | MVP | 35 | 31 | 89% |
 | 6 | MVP launch on testnet | MVP | 8 | 5 | 63% |
 | 7 | v1 — metering, disputes, dashboards, add-ons | v1 | 24 | 20 | 83% |
 | 8 | v1.1 — audit and mainnet | v1.1 | 10 | 1 | 10% |
 | 9 | v2 — reputation, smart accounts, M1 | v2 | 9 | 8 | 89% · `P9-06` dropped (ADR-017) |
 | X | Cross-cutting (docs, security, ops) | all | 43 | 40 | 93% |
-| **Total** | | | **377** | **346** | **92%** |
+| **Total** | | | **381** | **350** | **92%** |
 
 ---
 
@@ -348,6 +348,7 @@ Goal: trustworthy, reproducible verdicts for one condition kind.
 - [x] **V-72** Structured NDJSON verifier logger (`services/verifier/src/logging/logger.ts`) with recursive secret scrubbing, circular-safe handling and fail-closed tests (issue kit#306, 2026-12-20)
 - [x] **V-73** Local Ollama / OpenAI-compatible provider adapter (`services/verifier/src/models/providers/local.ts`) that refuses production and non-loopback URLs unless `allowRemote` is set, with fail-closed JSON parsing and tests (issue kit#299, 2026-12-20)
 - [x] **V-74** Deadline-aware LLM budget guard (`deadline-guard.ts`) computing `(verdictDeadline - currentLedger) * 5` seconds, rejecting expired pacts before any model call and capping the adapter `AbortSignal` timeout to the remaining headroom (issue kit#307, 2026-12-19)
+- [x] **V-79** Agreement with people: run finished translation jobs that a person accepted or refused through the real pipeline, and report good work refused, bad work accepted and differing amounts with 95% upper bounds — core · M · V-12 · Done when: a real-model run is recorded in kit `eval/real/human/README.md`. (kit#459, 2026-12-29)
 
 ## Phase 5 — Studio MVP (`pactwright-studio`)
 
@@ -387,6 +388,9 @@ Goal: public pact pages and certificates backed by an indexer and anchorer.
 - [x] **S-30** Live canary on `/status`: record each scheduled testnet pact and show the last live purchase — core · M · S-27, Kit K-27 · `feat/canary` (2026-12-03)
 - [x] **S-31** Webhooks: a signed POST for every state change of an address's pacts, with retries and a delivery log — core · M · S-02 · `feat/webhooks` (2026-12-03)
 - [x] **S-32** Exact-refund pacts in Studio, from the facilitator's record, each id recomputed and each transfer read from Horizon — core · M · S-02, Kit K-30 · ADR-026 (Proposed) · `feat/exact-refund-pacts` (2026-12-03)
+- [x] **S-42** Two pacts with the same envelope hash both keep their verdict, and what the old key lost can be listed and restored — core · H · S-02, S-04 (studio#171, 2026-12-29)
+- [x] **S-43** Health alerts go out without anyone opening the health page, and are repeated until they arrive — core · M · S-10, XC-03 (studio#172, 2026-12-29)
+- [x] **S-44** `vite` and `axios` without known vulnerabilities, and CI fails on a high or critical advisory — core · T (studio#173, 2026-12-29)
 
 ## Phase 6 — MVP launch (testnet)
 
@@ -555,6 +559,7 @@ Newest first. One line per contribution.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-29 | `docs/roadmap-v79` | `V-79`, `S-42`–`S-44` added `[x]` | Mirrors kit#459: 78 translation jobs decided by people, run through the real verifier. It refused 6 of 63 accepted jobs and paid for all 15 refused ones, so it isn't ready to decide over money. Also adds the Studio tasks for studio#171–#173, which were missing here. Phase 4 55/54 → 56/55, Phase 5 32/28 → 35/31, total 377/346 → 381/350 (92%). |
 | 2026-12-24 | studio `fix/live-jobs-and-real-dashboards`, kit `fix/facilitator-pin` | `P7-24` added `[x]`; `L-08`, `K-30` (status unchanged) | Studio's dashboards read indexed pacts, `live-verify` runs without secrets, and the hosted facilitator's pin moves past Accensa #852 so Studio's exact-refund sync has a route to read. Phase 7 23/19 → 24/20, total 345/376 → 346/377 (92%). |
 | 2026-12-23 | `docs/roadmap-sync-prs` | `C-73`–`C-106`; `XC-35`–`XC-43`; `K-92`–`K-95`; `V-72`–`V-74` added (50) | Mirrors the tasks merged today: contracts#246, #285, #289–#292, #296–#301 and #308, and kit#346, #356, #359 and #360. Total 295/326 → 345/376 (92%). |
 | 2026-12-23 | `docs/discord-link` | — (docs) | Replaced the old Discord invite with `https://discord.com/invite/CpgrrhPeC` everywhere it appears. Progress unchanged. |
